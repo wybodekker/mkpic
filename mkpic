@@ -7,20 +7,19 @@ $Version_='0.2';
 mkpic - interface for making pictures with mfpic
 
 =head1 SYNOPSIS
- 	
-	mkpic [options] [filename]
+
+mkpic [options] [picfile]
 
 options:
 
-       --pdf                 pdf output instead of dvi
        --clean               remove all but input file and die
-       --[no]keep            keep unnecessary files after run
-       --font=<font command> set font for labels
+       --pdfsample           create pdf file with sample images
+       --font=<font command> set default font for labels
        --[no]box             produce framed boxes
-       --init=<commands>     tex initialisation commands
        --version             report version number and die
        --help                display help info and die
        --[no]debug           display debugging information
+       --log=<logfile>       file for warning messages
 
 commands:
 
@@ -76,50 +75,41 @@ B<mkpic> provides an easy interface for making small pictures with
 mfpic. To this end you create an input file has to be created consisting
 of commands, one per line, with space separated parameters (or you modify the
 C<__DATA__> section of the B<mkpic> script, which is used if you run it
-without an input file). B<mkpic> produces four files. Assuming an input
-file named F<filename> defaulting to F<mkpic> these are:
+without an input file). B<mkpic> produces two files. Assuming an input
+file named F<picfile> defaulting to F<mkpic> these are:
 
 =over 4
 
-=item F<filename.mac>
+=item F<picfile.mac>
 
 a macro file which will contain TeX commands for every picture
 
-=item F<filename.sty>
+=item F<picfile.sty>
 
 a style file for latex, defining the same TeX commands for every picture.
 
-=item F<filename.tfm>
-
-a tex font metric file containing the metrics of the pictures
-
-=item F<filename.>C<dpi>F<pk> 
-
-the pixel file containing the pictures
-
 =back
 
-With the B<--keep> option, some other files, otherwise removed, will be saved:
+With the B<--pdfsample> option, two othe files are produced:
 
 =over 4
 
-=item F<filename.tex>
+=item F<picfile.pdf>
 
-a TeX source file containing nothing but the pictures produced. 
-This file can serve as an example file.
+a PDF file containing all pictures. 
+This lets you easily check the results of your designs.
 
-=item F<filename.[dvi|pdf]>
+=item F<picfile.tex>
 
-The above TeX source file will be compiled to a F<.dvi> file or, if the
-B<-pdf> option was active, to a F<.pdf> file. You can display your pictures by viewing 
-these files with B<xdvi> or B<gv>. 
+the TeX source used for creating this PDF file.
+
+=over 4
 
 =back
 
-In LaTeX, you only have to include C<\usepackage{filename}> and to include commands like
+In LaTeX, you only have to include C<\usepackage{picfile}> and to include commands like
 C<< \Fig<name> >> in your source, where C<name> is the name you gave one of your pictures in 
-an B<mkpic> C<begin> command. You can have LaTeX (or TeX) running mkpic by including,
-in your preamble and before loading your picture style file: C<\immediate\write18{mkpic filename}>
+an B<mkpic> C<begin> command. See the RUNNING section for how to run B<mkpic> and TeX/LaTeX.
 
 =head1 COMMANDS
 
@@ -316,6 +306,56 @@ command for it.
 
 =back
 
+=head1 RUNNING MKPIC/TEX/LATEX
+
+=head2 The difficult way
+
+The effect of running B<mkpic picfile> is the creation of F<picfile.mac>, which you can 
+C<\input> into a TeX source, and F<picfile.sty> which can be input into a LaTeX source
+using the C<\usepackage> command. 
+
+After running TeX or LaTeX, or their pdf-equivalents, you will find a file F<picfile.mf> 
+and you will have to run B<metafont> on it, which (assuming you configured TeX foor 600 dpi)
+produces picfile.600gf. This file will have to be converted to a pk file with B<gftopk>.
+Finally, you need to run TeX of LaTeX again. So the sequence is:
+
+=over 2
+
+=item $
+
+mkpic picfile
+
+=item $
+
+tex file.tex
+
+=item $
+
+mf picfile
+
+=item $
+
+gftopk picfile.600gf
+
+=item $
+
+tex file
+
+=back
+
+=head2 The easy way
+
+You can also include this line into your TeX source (before C\input>ing picfile.mac)
+or into your LaTeX source (before C<\usepackage{picfile}>:
+
+\immediate\write18{mkpic picfile}
+
+and TeX/LaTeX will do everything for you, except that you will have to run
+TeX/LaTeX at least twice. You need, however, to 1) finish your texjob
+with C<\bye>, B<not> C<\end>, and 2) enable the C<\write18> command by
+setting, in F<texmf.cnf>, the C<shell_escape> variable to true (C<t>)
+(or ask your system administrator to do so).
+
 =head1 BUGS
 
 =over 4
@@ -342,111 +382,45 @@ is B<dvitoeps> (www.servalys.nl/scripts/dvitoeps).
 
 =back
 
-=begin me
-
-=head1 CHANGES
-
-The initial version (4 Jan 1999) had no version number.
-
-=over 4
-
-=item B<version 0.1> 
-
-=item *
-
-B<mkpic> is now completely plain TeX based. The F<.sty> extension has been replaced with F<.mac>.
-
-=item *
-
-with the option B<--pdf> B<mkpic> now generates PDF output I<via> pdftex.
-
-=item *
-
-the B<-box> option generates a box around each figure
-
-=item *
-
-numbers generated with the mark commands now are set in mathmode
-
-=item *
-
-at the end of the run, unneeded files are now removed unless the B<--keep> option was given
-
-=item *
-
-the option B<--clean> removes all files related to the inputfile and then quits
-
-=item B<version 0.2> 
-
-=item *
-
-several new commands were added
-
-=item *
-
-variables and expressions have been introduced
-
-=item *
-
-a B<--debug> option was added
-
-=item *
-
-a LaTeX style file is produced
-
-=item * 
-
-arrows can now also point upwards ;-)
-
-=item *
-
-the B<--font> option was added, enabling the selection of a default font family 
-other than \rm
-
-=item *
-
-the B<--init> option was added, 
-
-=back
-
-=end me
-
-=head1 AUTHOR
-
-Wybo H. Dekker (wybo@dekkerdocumenten.nl)
-
 =cut
 
 use vars qw/$xgap_ $ygap_ $dx_ $dy_ $xl_ $yl_ $x3_ $y3_ $height_ $Z_ $d_ $F_ $r_ $theta1_ $theta2_/;
 
 use Getopt::Long;
-GetOptions('pdf'     => \$pdf_,     # pdf output instead of dvi
-           'clean'   => \$clean_,   # remove all but input file and don't run
-           'keep!'   => \$keep_,    # keep unnecessary files after run
-           'box!'    => \$box_,     # produce framed boxes
-           'font=s'  => \$font_,    # default font instead of rm
-           'init=s'  => \$init_,    # tex initialisation commands
-           'version' => \$version_, # report version number and die
-           'help'    => \$help_,    # display help info and die
-           'debug!'  => \$debug_,   # print debug information
+GetOptions('clean'    => \$clean_,    # remove all but input file and don't run
+           'pdfsample'=> \$pdfsample_,# create pdf file with sample images
+           'box!'     => \$box_,      # produce framed boxes
+           'font=s'   => \$font_,     # default font instead of rm
+           'version'  => \$version_,  # report version number and die
+           'help'     => \$help_,     # display help info and die
+           'debug!'   => \$debug_,    # print debug information
+           'log=s'    => \$log_,      # file for warning messages
           );
 
 $help_ and die 'usage: mkpic [options] [file]
 
        options:
-       --pdf                 pdf output instead of dvi
        --clean               remove all but input file and die
-       --[no]keep            keep unnecessary files after run
+       --pdfsample           create pdf file with sample images
        --font=<font command> set font for labels
        --[no]box             produce framed boxes
-       --init=<commands>     tex initialisation commands
        --version             report version number and die
        --help                display help info and die
        --[no]debug           display debugging information
+       --log=<logfile>       file for warning messages
 
        Without an input file the DATA-section is used
 ';      
 $version_ and die "mkpic version $Version_\n";      
+$font_=$font_||'\rm';
+$box_||='';
+$pdfsample_||=0;
+if ($log_) {
+  open(LOG,">>$log_") or die "Could not open $log_ for output: $!\n";
+} else { 
+  *LOG=*STDERR;
+}
+
 
 # find printer density
 if (open(IN,`kpsewhich --format="web2c files" mktex.cnf`)) { 
@@ -454,18 +428,14 @@ if (open(IN,`kpsewhich --format="web2c files" mktex.cnf`)) {
     /BDPI=(\d+)/ and $dpi_=$1,last;
   }
 } else {
-  warn "could not find mktex.cnf; forcing 600dpi\n";
+  print LOG "could not find mktex.cnf; forcing 600dpi\n";
   $dpi_=600;
 }
-$font_=$font_||'\rm';
-$init_||='';
-$pdf_=$pdf_ ? 'pdf' : '';
-$box_||='';
 
 # we'll place the options in the .mac file so that, in the next run,
 # we can see if the previous run had the same options; if so and if 
 # the input file is older than the .mac file, we won't rerun mkpic:
-$options="% pdf:$pdf_ font:$font_ box:$box_ init:$init_ dpi=$dpi_\n";
+$options="% font:$font_ box:$box_ dpi=$dpi_ pdfsample:$pdfsample_\n";
 
 $tex_=shift;
 if ($tex_) { open(IN,$tex_) or die "Could not open $tex_\n"; $input_=*IN }
@@ -477,14 +447,17 @@ $clean_ and do {
 };
 
 open_macrofile() or die "mkpic: no new run needed\n";
+print LOG "Mkpic Warning: Rerun (La)TeX\n" if $log_;
 
-open(TEX,">$tex_.tex");
 $box_=$box_?'ruledhbox':'hbox';
-print TEX "\\input $tex_.mac\n".
+if ($pdfsample_) {
+open(TEX,">$tex_.tex");
+print TEX "\\immediate\\write18{mkpic}\n".
+          "\\input $tex_.mac\n".
           '\input supp-vis'."\n".
-          "\\opengraphsfile{$tex_}\n".
           "\\parindent0pt\\parskip2ex\n".
           "\\nopagenumbers\\vsize=260mm\n";
+}
 
 %pos_=('xmark'=>'tc',    # positions for [xyXY]marks
        'ymark'=>'cr',
@@ -514,7 +487,7 @@ sub evaluate {
 sub parse {
   my @x_;
   ($command_name_,@x_)=split(/\s+/,$_,scalar @_+1); # input values/expressions in @x
-  warn "command: $command_name_\n" if $debug_;
+  print LOG "command: $command_name_\n" if $debug_;
   for (my $i_=0; $i_<@_;$i_++) { # each variable to be set
     $_=$x_[$i_];                 # take the expression
     if ($_[$i_]!~/^[A-Z]/) {     # if name of receiving var not capitalized: await numerical
@@ -522,20 +495,20 @@ sub parse {
     }
     my $varname="$_[$i_]_";
     $$varname=$_;
-    warn "$varname=$_\n" if $debug_;
+    print LOG "$varname=$_\n" if $debug_;
   }
 }
 
 sub parse_array {
   my @x_;
   ($command_name_,@x_)=split(/\s+/,$_[0]);
-  warn "command: $command_name_\n" if $debug_;
+  print LOG "command: $command_name_\n" if $debug_;
   unless ($command_name_=~/mark/) {
     for (@x_) {
       evaluate;
     }
   }
-  warn "parse_array returns: @x_\n" if $debug_;
+  print LOG "parse_array returns: @x_\n" if $debug_;
   @x_;
 }
 
@@ -570,7 +543,7 @@ while (<$input_>) {
       "\\hatchwd{2}%\n".
       ($Xlabel_ ? "\\tlabel[bc]($xy_,$yhi_){$font_ $Ylabel_}%\n" : '').
       ($Ylabel_ ? "\\tlabel[cl]($xhi_,$yx_){$font_ $Xlabel_}%\n" : '');
-    print TEX "\\Fig$Name_\\par{\\bf $Name_}\\eject\n";
+    print TEX "\\Fig$Name_\\par{\\bf $Name_}\\eject\n" if $pdfsample_;
   },next;
   /^arccst/ and do { # arc center start theta
     parse qw(xc yc x1 y1 theta);
@@ -722,19 +695,20 @@ while (<$input_>) {
   /^(\w+)\s*=/ and do {
     $var_=$1;
     evaluate;
-    warn "$var_=$$var_\n" if $debug_;
+    print LOG "$var_=$$var_\n" if $debug_;
   },next;
   /^stop/ and do { last };      # stop reading the input
   print "$_\n" if $_; # anything else printed literally
 }
-print TEX "\\closegraphsfile\\end\n";
-close(TEX);
+print MAC "\\endinput\n";
 close(MAC);
-sys("${pdf_}tex --interaction batchmode $tex_");
-sys("mf $tex_; gftopk $tex_.${dpi_}gf");
-sys("${pdf_}tex --interaction batchmode $tex_");
-unless ($keep_) { 
-  for (("dvi","pdf","log","mf","${dpi_}gf","tex")) { unlink "$tex_.$_" }
+if ($pdfsample_) {
+  print TEX "\\bye\n";
+  close(TEX);
+  sys("pdftex --interaction batchmode $tex_");
+  sys("mf $tex_; gftopk $tex_.${dpi_}gf");
+  sys("pdftex --interaction batchmode $tex_");
+  for (("log","mf","tfm","${dpi_}pk","${dpi_}gf",)) { unlink "$tex_.$_" }
 }
 
 sub open_macrofile {
@@ -742,11 +716,12 @@ sub open_macrofile {
   # we need to rerun if:
   # - one of the needed files is missing or else
   # - the input file is newer than the .mac file or else 
-  # - the present options differ from the previous ones
+  # - the present options differ from/keep the previous ones
   
   # check the presence of needed files:
-  my $inputtime=(stat($tex_))[9];
-  for ("${dpi_}pk","mac","sty","tfm") {
+  chomp($_=-f $tex_ ? $tex_ : `which mkpic`);
+  my $inputtime=(stat($_))[9];
+  for ("mac","sty") {
     -f "$tex_.$_" or  $rerun=1,last;
   }
   # if all are there, test if the input is older than the .mac file:
@@ -767,12 +742,15 @@ sub open_macrofile {
         "\\let\\circle\\undefinedcs\n".
         "\\input supp-vis\n".
         "\\mfpicunit.01mm\n".
-        "$init_\n";
+        "\\opengraphsfile{$tex_}\n".
+        "\\def\\bye{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.600gf}".
+        "\\par\\vfill\\supereject\\end}\n";
 
   open(STY,">$tex_.sty") or die "Could not open $tex_.sty: $!\n";
-  print STY "\\AtBeginDocument{\\opengraphsfile{$tex_}}\n".
-            "\\AtEndDocument{\\closegraphsfile}\n".
-            "\\input $tex_.mac\n";
+  print STY "%\\AtBeginDocument{\\opengraphsfile{$tex_}}\n".
+            "%\\AtEndDocument{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.${dpi_}gf}}\n".
+            "\\input $tex_.mac\n".
+            "\\endinput\n";
   1;
 }
 
@@ -780,21 +758,110 @@ sub sys {
   system(@_) and die "@_: $?\n";
 }
 
+=pod 
+
+=begin me
+
+=head1 CHANGES
+
+The initial version (4 Jan 1999) had no version number.
+
+=over 4
+
+=item B<version 0.1> 
+
+=item *
+
+B<mkpic> is now completely plain TeX based. The F<.sty> extension has been replaced with F<.mac>.
+
+=item *
+
+with the option B<--pdf> B<mkpic> now generates PDF output I<via> pdftex.
+
+=item *
+
+the B<-box> option generates a box around each figure
+
+=item *
+
+numbers generated with the mark commands now are set in mathmode
+
+=item *
+
+at the end of the run, unneeded files are now removed unless the B<--keep> option was given
+
+=item *
+
+the option B<--clean> removes all files related to the inputfile and then quits
+
+=item B<version 0.2> 
+
+=item *
+
+several new commands were added
+
+=item *
+
+variables and expressions have been introduced
+
+=item *
+
+a B<--debug> option was added
+
+=item *
+
+a LaTeX style file is produced
+
+=item * 
+
+arrows can now also point upwards ;-)
+
+=item *
+
+the B<--font> option was added, enabling the selection of a default font family 
+other than \rm
+
+=item *
+
+added instructions for running mkpic and tex
+
+=item *
+
+removed B<--keep> option 
+
+=item *
+
+added B<--pdfsample> option
+
+=back
+
+=end me
+
+=head1 AUTHOR
+
+Wybo H. Dekker (wybo@dekkerdocumenten.nl)
+
+=cut
+
+
 # $Id$
 
 __DATA__
 l=20
 begin a l l 0 0 l l - -
+label tr 0 0 a
 \pen{2pt}
 dlines 10 10 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1
 end
 
 begin b 64 64 0 0 10 10  $x$ $y$
+label tr 0 0 b
 arect 5 5 3 2 60
 lines 0 0 10 10 0 10 10 0
 end
 
 begin c 64 64 0 -6 4 5 $x$ $y$
+label tr 0 0 c
 xmark 2
 Xmark 3
 ymark -5 0 4
@@ -811,6 +878,7 @@ arrow 4 2 2.8 -2 Area $O_2$
 end
 
 begin d 64 64 0 3 12 8 $x$ $y$
+label tr 0 0 d
 xmark $a$ 2 $x_1$ 4 $x_2$ 8 $b$ 10
 ydrop 2 4.414
 ydrop 4 5
@@ -824,6 +892,7 @@ func 1 11 .1 x**(.5)+3
 end
 
 begin e 64 64 0 0 10 10 $x$ $y$
+label tr 0 0 e
 curve 1 1 2 3 4 5.7 7 8.1 9 9
 point 2 3 4 5.7 7 8.1
 \shift{(-.05,.05)}
@@ -839,6 +908,7 @@ end
 # with them, it's easier to use a defined curve and its calculated slopes
 # and positions:
 begin f 64 64 0 0 10 10 $x$ $y$
+label tr 0 0 f
 func 0 10 .1 3*(sqrt(x))
 point 2 3*sqrt(2) 4 3*sqrt(4) 7 3*sqrt(7)
 \shift{(-.05,.05)}
@@ -851,6 +921,7 @@ label tl 5 4 $f^\prime(x)$ decreasing
 end
 
 begin g 64 64 -.85 -1.5 1.5 5 $x$ $y$
+label tr 0 0 g
 func -.6 1.5 .05 6*(x**4)-8*(x**3)+1
 lines -.2 1 .2 1
 label cr -.25 1 horizontal
@@ -863,6 +934,7 @@ xydrop 1 -1
 end
 
 begin h 64 64 -4 -4 4 4 - -
+label tr 0 0 h
 \dashed
 lines -4 0 0 0 0 0 0 -4  # neg z and neg y
 \dashed
