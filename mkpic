@@ -480,6 +480,8 @@ sub sys {
   system(@_) and die "@_: $?\n";
 }
 
+# $Id$
+
 __DATA__
 begin b 20 20 0 0 20 20 - -
 \pen{2pt}
@@ -584,4 +586,5 @@ label bl -3 -5 but then you see other figs stick out
 label bl -3 -5.5 other repair: put this label  at x=-4
 label bl -3 -6 or do: label cc -4 0 \~
 end
+
 
