@@ -3,12 +3,17 @@ LOCAL=/home/local/bin
 WWWTEX=/home/wybo/www/servalys/tex
 WWWSCRIPTS=/home/wybo/www/servalys/scripts
 
-pod2html $NAME |sed -e 's/H1/H3/g' >$NAME.html
-cp $NAME.html $WWWSCRIPTS
-mv $NAME.html $WWWTEX
-cp $NAME $WWWTEX
-cp $NAME $WWWSCRIPTS
-cp $NAME $LOCAL
-rm *.tmp 
+if cvs status $NAME |grep Up-to-date >& /dev/null; then 
+   pod2html $NAME |sed -e 's/H1/H3/g' >$NAME.html
+   cp $NAME.html $WWWSCRIPTS
+   mv $NAME.html $WWWTEX
+   cp $NAME $WWWTEX
+   cp $NAME $WWWSCRIPTS
+   cp $NAME $LOCAL
+   chmod -w $LOCAL/$NAME
+   rm *.tmp 
+else
+   echo "can't install modified $NAME"
+fi
 
 # $Id$
