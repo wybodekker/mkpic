@@ -775,7 +775,7 @@ sub open_macrofile {
 }
 
 sub sys {
-  system(@_) and die "@_: $?\n";
+  system("@_") and die "@_: $?\n";
 }
 
 =pod 
