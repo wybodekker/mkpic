@@ -103,8 +103,6 @@ This lets you easily check the results of your designs.
 
 the B<TeX> source used for creating this PDF file.
 
-=over 4
-
 =back
 
 In B<LaTeX>, you have to include C<\usepackage{picfile}> and to include
