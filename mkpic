@@ -64,7 +64,7 @@ commands:
 
     func     xmin xmax step expression-in-x
 
-    grid     dx dy 
+    grid     dx dy xgap ygap
     hatch    
     bhat    
     ehat    
