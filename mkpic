@@ -1,6 +1,6 @@
 #!/usr/bin/perl -w
 
-$Version_='0.2';
+$Version_='1.0';
 
 =head1 NAME
 
@@ -82,11 +82,11 @@ file named F<picfile> defaulting to F<mkpic> these are:
 
 =item F<picfile.mac>
 
-a macro file which will contain TeX commands for every picture
+a macro file which will contain B<TeX> commands for every picture
 
 =item F<picfile.sty>
 
-a style file for latex, defining the same TeX commands for every picture.
+a style file for latex, defining the same B<TeX> commands for every picture.
 
 =back
 
@@ -101,22 +101,23 @@ This lets you easily check the results of your designs.
 
 =item F<picfile.tex>
 
-the TeX source used for creating this PDF file.
+the B<TeX> source used for creating this PDF file.
 
 =over 4
 
 =back
 
-In B<LaTeX>, you have to include C<\usepackage{picfile}> and to include commands like
-C<< \Fig<name> >> in your source, where C<name> is the name you gave one of your pictures in 
-an B<mkpic> C<begin> command.
+In B<LaTeX>, you have to include C<\usepackage{picfile}> and to include
+commands like C<< \Fig<name> >> in your source, where C<name> is the
+name you gave one of your pictures in an B<mkpic> C<begin> command.
 
-In B<TeX>, you have to C<\input> F<picfile.mac> and to include commands like
-C<< \Fig<name> >> in your source, where C<name> is the name you gave one of your pictures in 
-an B<mkpic> C<begin> command.
-You must use the C<\bye> command (B<not> C<\end> to finish your TeX source 
+In B<TeX> and B<ConTeXt>, you have to C<\input> F<picfile.mac> and to
+include commands like C<< \Fig<name> >> in your source, where C<name> is
+the name you gave one of your pictures in an B<mkpic> C<begin> command.
 
-See the RUNNING section for how to run B<mkpic> and TeX/LaTeX.
+In B<TeX>, you must use the C<\bye> command (B<not> C<\end> to finish your B<TeX> source 
+
+See the RUNNING section for how to run B<mkpic> and B<TeX>/B<LaTeX>/B<ConTeXt>.
 
 
 =head1 COMMANDS
@@ -137,7 +138,7 @@ resulting command is written to a F<.mac> file. Thus the command
         begin aa ...
 
 starts writing C<\def\Figaa{...> to the F<.mac> file, and the
-picture can be reproduced in a TeX document by importing the F<.mac> file
+picture can be reproduced in a B<TeX> document by importing the F<.mac> file
 and using the C<\Figaa> command. 
 
 xl and yl are the lengths of the x- and y-axes. xlabel and ylabel are
@@ -289,9 +290,10 @@ you will have to use metafont syntax.
 
 =item B<grid>
 
-draw dotted grid lines at distances dx and dy in the x- and y directions;
-the gaps between the dots are set to I<xgap> an I<ygap> respectively. 
-For an esthetic appearance, be sure to use integer I<dx/xgap> ænd I<dy/ygap> ratios.
+draw dotted grid lines at distances dx and dy in the x- and y
+directions; the gaps between the dots are set to I<xgap> an I<ygap>
+respectively. For an esthetic appearance, be sure to use integer
+I<dx/xgap> ænd I<dy/ygap> ratios.
 
 =item B<hatch>
 
@@ -314,18 +316,22 @@ command for it.
 
 =back
 
-=head1 RUNNING MKPIC/TEX/LATEX
+=head1 RUNNING mkpic/TeX
+
+
 
 =head2 The difficult way
 
-The effect of running B<mkpic picfile> is the creation of F<picfile.mac>, which you can 
-C<\input> into a TeX source, and F<picfile.sty> which can be input into a LaTeX source
-using the C<\usepackage> command. 
+The effect of running B<mkpic picfile> is the creation of
+F<picfile.mac>, which you can C<\input> into a B<TeX> or B<ConTeXt> source,
+and F<picfile.sty> which can be input into a B<LaTeX> source using the
+C<\usepackage> command.
 
-After running TeX or LaTeX, or their pdf-equivalents, you will find a file F<picfile.mf> 
-and you will have to run B<metafont> on it, which (assuming you configured TeX foor 600 dpi)
-produces picfile.600gf. This file will have to be converted to a pk file with B<gftopk>.
-Finally, you need to run TeX of LaTeX again. So the sequence is:
+After running B<TeX> (or B<LaTeX> or B<ConTeXt>), you will find a file
+F<picfile.mf> and you will have to run B<metafont> on it, which
+(assuming you configured B<TeX> for 600 dpi) produces picfile.600gf. This
+file will have to be converted to a pk file with B<gftopk>. Finally, you
+need to run B<TeX> again. So the sequence is:
 
 =over 2
 
@@ -353,16 +359,17 @@ tex file
 
 =head2 The easy way
 
-You can also include this line into your TeX source (before C<\input>ing picfile.mac)
-or into your LaTeX source (before C<\usepackage{picfile}>:
+You can also include this line into your B<TeX> or B<ConTeXt> source (before
+C<\input>ing picfile.mac) or into your B<LaTeX> source (before
+C<\usepackage{picfile}>:
 
 C<\immediate\write18{mkpic picfile}>
 
-and TeX/LaTeX will do everything for you, except that you will have to run
-TeX/LaTeX at least twice. You need, however, to 1) finish your texjob
-with C<\bye>, B<not> C<\end>, and 2) enable the C<\write18> command by
-setting, in F<texmf.cnf>, the C<shell_escape> variable to true (C<t>)
-(or ask your system administrator to do so).
+and B<TeX> (B<LaTeX>, B<ConTeXt>) will do everything for you, except that you
+will have to run B<TeX> at least twice. You need, however, to 1) finish
+your texjob with C<\bye>, B<not> C<\end>, and 2) enable the C<\write18>
+command by setting, in F<texmf.cnf>, the C<shell_escape> variable to
+true (C<t>) (or ask your system administrator to do so).
 
 =head1 BUGS
 
@@ -370,23 +377,23 @@ setting, in F<texmf.cnf>, the C<shell_escape> variable to true (C<t>)
 
 =item 1
 
-In the usual TeX distributions, too little memory is reserved for mf. You'll 
-probably have to append the following line to your F<texmf.cnf>:
+In the usual B<TeX> distributions, too little memory is reserved for mf.
+You'll probably have to append the following line to your F<texmf.cnf>:
 
 main_memory.mf = 800000
 
 =item 2
 
-Currently only up to 256 pictures can be generated. In the future this problem
-will probably be solved by introducing more than one font and generating
-tex-command names that have the font name in front.
+Currently only up to 256 pictures can be generated. In the future this
+problem will probably be solved by introducing more than one font and
+generating tex-command names that have the font name in front.
 
 =item 3
 
-In the figures produced, the bounding boxes cannot be trusted. They should fit
-the printed part of the figure, but they are unpredictable.
-An effective method to produce EPS-files with tight bounding boxes from the dvi file 
-is B<dvitoeps> (www.servalys.nl/scripts/dvitoeps). 
+In the figures produced, the bounding boxes cannot be trusted. They
+should fit the printed part of the figure, but they are unpredictable.
+An effective method to produce EPS-files with tight bounding boxes from
+the dvi file is B<dvitoeps> (www.servalys.nl/scripts/dvitoeps).
 
 =back
 
@@ -744,15 +751,19 @@ sub open_macrofile {
   }
   $rerun or return(0);
   open(MAC,">$tex_.mac"); select MAC;
-  print "$options".
-        "% vim: syntax=tex\n".
-        "\\input mfpic\n".
-        "\\let\\circle\\undefinedcs\n".
-        "\\input supp-vis\n".
-        "\\mfpicunit.01mm\n".
-        "\\opengraphsfile{$tex_}\n".
-        "\\def\\bye{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.600gf}".
-        "\\par\\vfill\\supereject\\end}\n";
+  print $options,
+'% vim: syntax=tex
+\input mfpic
+\let\circle\undefinedcs
+\input supp-vis
+\mfpicunit.01mm
+\opengraphsfile{'.$tex_.'}
+\def\ifundefined#1{\expandafter\ifx\csname#1\endcsname\relax}
+\def\doatend{\closegraphsfile\immediate\write18{mf '.$tex_.'; gftopk '.$tex_.'.600gf}}
+\ifundefined{appendtoks}\else\appendtoks\doatend\to\everystoptext\fi % for context
+\ifundefined{documentclass}\else\AtEndDocument{\doatend}\fi % for latex
+\def\bye{\doatend\par\vfill\supereject\end} % plain
+';
 
   open(STY,">$tex_.sty") or die "Could not open $tex_.sty: $!\n";
   print STY "%\\AtEndDocument{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.${dpi_}gf}}\n".
@@ -777,66 +788,36 @@ The initial version (4 Jan 1999) had no version number.
 
 =item B<version 0.1> 
 
-=item *
-
-B<mkpic> is now completely plain TeX based. The F<.sty> extension has been replaced with F<.mac>.
-
-=item *
+B<mkpic> is now completely plain B<TeX> based. The F<.sty> extension has been replaced with F<.mac>.
 
 with the option B<--pdf> B<mkpic> now generates PDF output I<via> pdftex.
 
-=item *
-
 the B<-box> option generates a box around each figure
-
-=item *
 
 numbers generated with the mark commands now are set in mathmode
 
-=item *
-
 at the end of the run, unneeded files are now removed unless the B<--keep> option was given
-
-=item *
 
 the option B<--clean> removes all files related to the inputfile and then quits
 
 =item B<version 0.2> 
 
-=item *
-
 several new commands were added
-
-=item *
 
 variables and expressions have been introduced
 
-=item *
-
 a B<--debug> option was added
 
-=item *
-
-a LaTeX style file is produced
-
-=item * 
+a B<LaTeX> style file is produced
 
 arrows can now also point upwards ;-)
-
-=item *
 
 the B<--font> option was added, enabling the selection of a default font family 
 other than \rm
 
-=item *
-
 added instructions for running mkpic and tex
 
-=item *
-
 removed B<--keep> option 
-
-=item *
 
 added B<--pdfsample> option
 
@@ -885,7 +866,7 @@ arrow 4 2 2.8 -2 Area $O_2$
 end
 
 begin d 64 64 0 3 12 8 $x$ $y$
-label tr 0 0 d
+label tr 0 3 d
 xmark $a$ 2 $x_1$ 4 $x_2$ 8 $b$ 10
 ydrop 2 4.414
 ydrop 4 5
