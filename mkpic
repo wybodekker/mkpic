@@ -107,9 +107,17 @@ the TeX source used for creating this PDF file.
 
 =back
 
-In LaTeX, you only have to include C<\usepackage{picfile}> and to include commands like
+In B<LaTeX>, you have to include C<\usepackage{picfile}> and to include commands like
 C<< \Fig<name> >> in your source, where C<name> is the name you gave one of your pictures in 
-an B<mkpic> C<begin> command. See the RUNNING section for how to run B<mkpic> and TeX/LaTeX.
+an B<mkpic> C<begin> command.
+
+In B<TeX>, you have to C<\input> F<picfile.mac> and to include commands like
+C<< \Fig<name> >> in your source, where C<name> is the name you gave one of your pictures in 
+an B<mkpic> C<begin> command.
+You must use the C<\bye> command (B<not> C<\end> to finish your TeX source 
+
+See the RUNNING section for how to run B<mkpic> and TeX/LaTeX.
+
 
 =head1 COMMANDS
 
@@ -345,10 +353,10 @@ tex file
 
 =head2 The easy way
 
-You can also include this line into your TeX source (before C\input>ing picfile.mac)
+You can also include this line into your TeX source (before C<\input>ing picfile.mac)
 or into your LaTeX source (before C<\usepackage{picfile}>:
 
-\immediate\write18{mkpic picfile}
+C<\immediate\write18{mkpic picfile}>
 
 and TeX/LaTeX will do everything for you, except that you will have to run
 TeX/LaTeX at least twice. You need, however, to 1) finish your texjob
@@ -747,8 +755,7 @@ sub open_macrofile {
         "\\par\\vfill\\supereject\\end}\n";
 
   open(STY,">$tex_.sty") or die "Could not open $tex_.sty: $!\n";
-  print STY "%\\AtBeginDocument{\\opengraphsfile{$tex_}}\n".
-            "%\\AtEndDocument{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.${dpi_}gf}}\n".
+  print STY "%\\AtEndDocument{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.${dpi_}gf}}\n".
             "\\input $tex_.mac\n".
             "\\endinput\n";
   1;
