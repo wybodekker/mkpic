@@ -5,11 +5,11 @@ WWWSCRIPTS=/home/wybo/www/servalys/scripts
 
 if cvs status $NAME |grep Up-to-date >& /dev/null; then 
    pod2html $NAME |sed -e 's/H1/H3/g' >$NAME.html
-   cp $NAME.html $WWWSCRIPTS
-   mv $NAME.html $WWWTEX
-   cp $NAME $WWWTEX
-   cp $NAME $WWWSCRIPTS
-   cp $NAME $LOCAL
+   cp -f $NAME.html $WWWSCRIPTS
+   mv -f $NAME.html $WWWTEX
+   cp -f $NAME $WWWTEX
+   cp -f $NAME $WWWSCRIPTS
+   cp -f $NAME $LOCAL
    chmod -w $LOCAL/$NAME
    rm *.tmp 
 else
