@@ -395,10 +395,6 @@ the dvi file is B<dvitoeps> (www.servalys.nl/scripts/dvitoeps).
 
 =back
 
-=head1 AUTHOR
-
-Wybo Dekker (C<wybo@dekkerdocumenten.nl>)
-
 =cut
 
 use vars qw/$xgap_ $ygap_ $dx_ $dy_ $xl_ $yl_ $x3_ $y3_ $height_ $Z_ $d_ $F_ $r_ $theta1_ $theta2_/;
@@ -829,7 +825,7 @@ added B<--pdfsample> option
 
 =head1 AUTHOR
 
-Wybo H. Dekker (wybo@dekkerdocumenten.nl)
+Wybo Dekker (wybo@dekkerdocumenten.nl)
 
 =cut
 
