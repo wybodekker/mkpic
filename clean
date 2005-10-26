@@ -1,0 +1,21 @@
+rm -f  \
+mkpic.aux \
+mkpic.dvi \
+mkpic.log \
+mkpic.sty \
+mkpic.tex \
+mkpic.mac \
+mkpic.mf \
+mkpicdoc.auk \
+mkpicdoc.aux \
+mkpicdoc.dep \
+mkpicdoc.log \
+mkpicdoc.chk \
+mkpicdoc.fls \
+mkpic.600gf \
+mkpic.600pk \
+mkpic.log \
+mkpic.tfm \
+*~ \
+*.log \
+man.tex
