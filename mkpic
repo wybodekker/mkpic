@@ -1,6 +1,6 @@
 #!/usr/bin/perl -w
 
-$Version_='1.0';
+$Version = '1.0';
 
 =head1 NAME
 
@@ -121,12 +121,12 @@ See the RUNNING section for how to run B<mkpic> and B<TeX>/B<LaTeX>/B<ConTeXt>.
 =head1 COMMANDS
 
 The source is set up so that it is easy to add your own commands,
-
-Currently the following commands have been implemented:
+Currently the following commands have been implemented (the arguments
+are not listed here; for those, refer to the SYNOPSIS section):
 
 =over 8
 
-=item B<begin end>
+=item B<begin, end>
 
 Every picture begins with the B<begin> command and ends with the B<end>
 command.  The B<begin> command defines a name for the picture and
@@ -159,7 +159,7 @@ they must start with a letter and may not end in an underscore.
 
 denotes a comment
 
-=item B<xmark ymark Xmark Ymark>
+=item B<xmark, ymark, Xmark, Ymark>
 
 These commands place one or more labels along the x- or y-axes, either
 below (B<xmark> and B<ymark>) of above (B<Xmark> and B<Ymark>) the axis.
@@ -194,7 +194,7 @@ starting at I<theta1> degrees ænd ending at I<theta2> degrees.
 (Mnemonic: B<3> points.)
 Draws an arc starting at I<(x1,y1), through (x2,y2) and ending in (x3,y3)>.
 
-=item B<xdrop ydrop xydrop>
+=item B<xdrop, ydrop, xydrop> 
 
 These commands draw dotted arrows perpendicularly to the x-axis, the
 y-axis and both axes, respectively, ending on the axes with the
@@ -316,10 +316,6 @@ command for it.
 
 =head1 RUNNING mkpic/TeX
 
-
-
-=head2 The difficult way
-
 The effect of running B<mkpic picfile> is the creation of
 F<picfile.mac>, which you can C<\input> into a B<TeX> or B<ConTeXt> source,
 and F<picfile.sty> which can be input into a B<LaTeX> source using the
@@ -329,45 +325,14 @@ After running B<TeX> (or B<LaTeX> or B<ConTeXt>), you will find a file
 F<picfile.mf> and you will have to run B<metafont> on it, which
 (assuming you configured B<TeX> for 600 dpi) produces picfile.600gf. This
 file will have to be converted to a pk file with B<gftopk>. Finally, you
-need to run B<TeX> again. So the sequence is:
+need to run B<TeX>, normally at least twice, again. So for B<pdflatex> the sequence is:
 
-=over 2
-
-=item $
-
-mkpic picfile
-
-=item $
-
-tex file.tex
-
-=item $
-
-mf picfile
-
-=item $
-
-gftopk picfile.600gf
-
-=item $
-
-tex file
-
-=back
-
-=head2 The easy way
-
-You can also include this line into your B<TeX> or B<ConTeXt> source (before
-C<\input>ing picfile.mac) or into your B<LaTeX> source (before
-C<\usepackage{picfile}>:
-
-C<\immediate\write18{mkpic picfile}>
-
-and B<TeX> (B<LaTeX>, B<ConTeXt>) will do everything for you, except that you
-will have to run B<TeX> at least twice. You need, however, to 1) finish
-your texjob with C<\bye>, B<not> C<\end>, and 2) enable the C<\write18>
-command by setting, in F<texmf.cnf>, the C<shell_escape> variable to
-true (C<t>) (or ask your system administrator to do so).
+	mkpic picfile
+	pdflatex file.tex
+	mf picfile
+	gftopk picfile.600gf
+	pdflatex file
+	pdflatex file
 
 =head1 BUGS
 
@@ -397,20 +362,366 @@ the dvi file is B<dvitoeps> (www.servalys.nl/scripts/dvitoeps).
 
 =cut
 
-use vars qw/$xgap_ $ygap_ $dx_ $dy_ $xl_ $yl_ $x3_ $y3_ $height_ $Z_ $d_ $F_ $r_ $theta1_ $theta2_/;
+use vars
+  qw/$xgap $ygap $dx $dy $xl $yl $x3 $y3 $height $Z $d $F $r $theta1 $theta2/;
+
+sub evaluate {
+   defined or die "Missing parameter at line $.\n";
+   if ( !m|^[0-9.]+$| ) {
+      my $x = '';  # we build up the expression with $-ized variable names in $x
+      while ($_) {
+         unless (/[A-Za-z0-9]+/) { $x .= $_; last }
+         my ( $left, $middle, $right ) = ( $`, $&, $' );
+         $x .= $left
+           . ( ( $middle =~ m|^[0-9.]+$| || $fun{$middle} ) ? "" : '$' )
+           . $middle;
+         $_ = $right;
+      }
+      $_ = $x;
+      eval "\$_=$_" while m|[^0-9.-]|;
+   }
+   $_;
+}
+
+sub parse {
+   my @x;
+   ( $command_name, @x ) =
+     split ( /\s+/, $_, scalar @_ + 1 );    # input values/expressions in @x
+   print LOG "command: $command_name\n" if $debug;
+   for ( my $i = 0 ; $i < @_ ; $i++ ) {     # each variable to be set
+      $_ = $x[$i];                          # take the expression
+      if ( $_[$i] !~ /^[A-Z]/ )
+      {    # if name of receiving var not capitalized: await numerical
+         evaluate;
+      }
+      my $varname = "$_[$i]";
+      $$varname = $_;
+      print LOG "$varname=$_\n" if $debug;
+   }
+}
+
+sub parse_array {
+   my @x;
+   ( $command_name, @x ) = split ( /\s+/, $_[0] );
+   print LOG "command: $command_name\n" if $debug;
+   unless ( $command_name =~ /mark/ ) {
+      for (@x) {
+         evaluate;
+      }
+   }
+   print LOG "parse_array returns: @x\n" if $debug;
+   @x;
+}
+
+sub open_macrofile {
+   my $rerun = 0;
+   # we need to rerun if:
+   # - one of the needed files is missing or else
+   # - the input file is newer than the .mac file or else 
+   # - the present options differ from/keep the previous ones
+
+   # check the presence of needed files:
+   chomp( $_ = -f $tex ? $tex : `which mkpic` );
+   my $inputtime = ( stat($_) )[9];
+   for ( "mac", "sty" ) {
+      -f "$tex.$_" or $rerun = 1, last;
+   }
+   # if all are there, test if the input is older than the .mac file:
+   !$rerun && ( stat("$tex.mac") )[9] > $inputtime or $rerun = 1;
+
+   # if that's true too, check that the previous option were the same:
+   unless ($rerun) {
+      open( MAC, "$tex.mac" );
+      $_ = <MAC>;
+      $_ eq $options or $rerun = 1;
+      close MAC;
+   }
+   $rerun or return (0);
+   open( MAC, ">$tex.mac" );
+   select MAC;
+   $_ = <<'EOF'
+      % vim: syntax=tex
+      \input mfpic
+      \let\circle\undefinedcs
+      \mfpicunit.01mm
+      \opengraphsfile{TX}
+      \def\ifundefined#1{\expandafter\ifx\csname#1\endcsname\relax}
+      \def\doatend{\closegraphsfile}
+      \ifundefined{typefile}\else\appendtoks\doatend\to\everystoptext\fi % for context
+      \ifundefined{documentclass}\else\AtEndDocument{\doatend}\fi % for latex
+      \def\bye{\doatend\par\vfill\supereject\end} % plain
+      \def\ruledhbox#1{\vbox{\hrule\hbox{\vrule\kern3pt
+         \vbox{\kern3pt#1\kern3pt}\kern3pt\vrule}\hrule}}
+
+EOF
+   ;
+   s/^\s+//gm;
+   s/TX/$tex/gm;
+   print MAC $options,$_;
+
+   open( STY, ">$tex.sty" ) or die "Could not open $tex.sty: $!\n";
+   $_ = <<'EOF'
+      \ProvidesPackage{TX}
+      \input TX.mac
+      \endinput
+EOF
+   ;
+   s/^\s+//gm;
+   s/TX/$tex/gm;
+   print STY;
+   1;
+}
+
+sub sys {
+   system("@_") and die "@_: $?\n";
+}
+
+sub parse_input {
+   while (<$input>) {
+      chomp;
+      s/\s*#.*//;    # remove comment
+      next unless $_;    # skip empty lines
+      /^begin/ and do {
+         parse qw(Name xl yl xmin ymin xmax ymax Xlabel Ylabel);
+         $names{$Name} and die "multiple occurrences of picture named $Name\n";
+         $names{$Name} = 1;
+
+         $Xlabel = "" if $Xlabel eq '-';
+         $Ylabel = "" if $Ylabel eq '-';
+         $xscale = int( 100 * $xl / ( $xmax - $xmin ) + .5 );
+         $yscale = int( 100 * $yl / ( $ymax - $ymin ) + .5 );
+         $sx = sprintf( "%.2f", 100 / $xscale );
+         $sy = sprintf( "%.2f", 100 / $yscale );
+         $yx = $ymin > 0 ? $ymin : 0;    # y-position of the x-axis
+         $xy = $xmin > 0 ? $xmin : 0;    # x-position of the y-axis
+         $xlo = $xy - $sx;               # x-pos of right side of y-markers
+         $ylo = $yx - $sy;               # y-pos of top side of x-markers
+         $xhi = $xmax + 3 * $sx;         # x-pos of left side of x-labels
+         $yhi = $ymax + 3 * $sy;         # y-pos of bottom side of y-labels
+         print "%\n%====$Name====\n"
+           . "\\def\\Fig$Name\{\\$box\{\\mftitle{$Name}%\n"
+           . "\\def\\xlo{$xlo}\\def\\xhi{$xhi}%\n"
+           . "\\def\\ylo{$ylo}\\def\\yhi{$yhi}%\n"
+           . "\\def\\xy{$xy}\\def\\yx{$yx}%\n"
+           . "\\mfpic[$xscale][$yscale]{$xmin}{$xmax}{$ymin}{$ymax}%\n"
+           . "\\hatchwd{2}%\n"
+           . ( $Xlabel ? "\\tlabel[bc]($xy,$yhi){$font $Ylabel}%\n" : '' )
+           . ( $Ylabel ? "\\tlabel[cl]($xhi,$yx){$font $Xlabel}%\n" : '' );
+         print TEX "\\Fig$Name\\par{\\bf $Name}\\eject\n" if $pdfsample;
+      }, next;
+
+      /^arccst/ and do {                 # arc center start theta
+         parse qw(xc yc x1 y1 theta);
+         print "\\arc[c]{($xc,$yc),($x1,$y1),$theta}\n";
+      }, next;
+
+      /^arcset/ and do {                 # arc start end theta
+         parse qw(x1 y1 x2 y2 theta);
+         print "\\arc[s]{($x1,$y1),($x2,$y2),$theta}\n";
+      }, next;
+
+      /^arccrtt/ and do {                # arc center radius theta1 theta2
+         parse qw(xc yc r theta1 theta2);
+         print "\\arc[p]{($xc,$yc),$theta1,$theta2,$r}\n";
+      }, next;
+
+      /^arc3/ and do {                   # arc three points
+         parse qw(x1 y1 x2 y2 x3 y3);
+         print "\\arc[t]{($x1,$y1),($x2,$y2),($x3,$y3)}\n";
+      }, next;
+
+      /^arrow/ and do {
+         parse qw(x1 y1 x2 y2 Label);
+         my $yd = $y1 > $y2 ? -3 : 3;
+         print "\\tlabel[bc]($x1,$y1){$font $Label}%\n"
+           . "\\arrow\\lines{($x1,"
+           . ( $y1 + $yd * $sy )
+           . "),($x2,$y2)}%\n";
+      }, next;
+
+      /^[xyXY]mark/ and do {
+         @z = parse_array($_);
+         for ( $i = 0 ; $i < @z ; $i++ ) {
+            $label = $z[$i];
+            if ( $label =~ /^[-.\d]+$/ ) {
+               $label = "\$$label\$";
+            } else {
+               $i++;
+            }
+            $x =
+              $command_name =~ /x/i ? $z[$i]
+              : $command_name =~ /y/ ? $xlo
+              : -$xlo;
+            $y =
+              $command_name =~ /y/i ? $z[$i]
+              : $command_name =~ /x/ ? $ylo
+              : -$ylo;
+            print "\\tlabel[$pos{$command_name}]($x,$y)"
+              . "{\\rm \\strut $label}%\n";
+         }
+      }, next;
+
+      /^grid/ and do {
+         parse qw(xdist ydist xgap ygap);
+         $topmaxy = ( int( $ymax / $ydist ) * $ydist );
+         $lftmaxx = ( int( $xmin / $xdist ) * $xdist );
+         $botmaxy = ( int( $ymin / $ydist ) * $ydist );
+         $rtmaxx  = ( int( $xmax / $xdist ) * $xdist );
+         for ( $t = $lftmaxx ; $t <= $rtmaxx ; $t += $xdist ) {
+            print
+              "\\dotted[.5pt,$xgap mm]\\lines{($t,$botmaxy),($t,$topmaxy)}%\n";
+         }
+         for ( $t = $botmaxy ; $t <= $topmaxy ; $t += $ydist ) {
+            print
+              "\\dotted[.5pt,$ygap mm]\\lines{($lftmaxx,$t),($rtmaxx,$t)}%\n";
+         }
+      }, next;
+
+      /^bar/ and do {
+         parse qw(x xdev height);
+         $x1 = $x - $xdev;
+         $x2 = $x + $xdev;
+         $y1 = 0;
+         $y2 = $height;
+         print "\\rect{($x1,$y1),($x2,$y2)}%\n";
+      }, next;
+
+      /^d?(point|lines|curve|rect|crect)/ and do {
+         @z = parse_array($_);
+         $command_name =~ /^d/ and do {    # relative points
+            for ( $i = 3 ; $i < @z ; $i += 2 ) {
+               $z[$i] += $z[ $i - 2 ];
+               $z[ $i - 1 ] += $z[ $i - 3 ];
+            }
+            $command_name =~ s/^d//;
+         };
+         $_ = "$command_name @z";
+         # for example: crect 5 20 20 5
+         s/^/\\/;      # \crect 5 20 20 5
+         s/\s+/{(/;    # \crect{(5 20 20 5
+         while (/ +/) {
+            s/ +([-.\d]+)(\s+)?/,$1),\n(/;
+         }               # \crect{(5,20),(20,5)
+         s/,\n\($/}/;    # \crect{(5,20),(20,5)}
+         s/crect/gclear\\rect/;
+         # \gclear\rect{(5,20),(20,5)}
+         print "$_\n";
+      }, next;
+
+      /^func/ and do {
+         parse qw(x y d F);
+         print "\\function{$x,$y,$d}{$F}%\n";
+      }, next;
+
+      /^hatch/ and do {
+         print '\rhatch\draw\lclosed';
+      }, next;
+
+      /^bhat/ and do {
+         print '\rhatch\lclosed\connect', "\n";
+      }, next;
+
+      /^ehat/ and do {
+         print '\endconnect', "\n";
+      }, next;
+
+      /^xdrop/ and do {
+         parse qw(x y);
+         print "\\dotted\\arrow" . "\\lines{($x,$y),($xy,$y)}%\n";
+      }, next;
+
+      /^ydrop/ and do {
+         parse qw(x y);
+         print "\\dotted\\arrow" . "\\lines{($x,$y),($x,$yx)}%\n";
+      }, next;
+
+      /^xydrop/ and do {
+         parse qw(x y);
+         print "\\dashed\\arrow" . "\\lines{($x,$y),($xy,$y)}%\n";
+         print "\\dashed\\arrow" . "\\lines{($x,$y),($x,$yx)}%\n";
+      }, next;
+
+      /^xlabels/ and do {
+         parse qw(M x y dx Z);
+         @z = split ( /\s+/, $Z );
+         for (@z) {
+            print "\\tlabel[$M]($x,$y){$font $_}%\n";
+            $x += $dx;
+         }
+      }, next;
+
+      /^ylabels/ and do {
+         parse qw(M x y dy Z);
+         @z = split ( /\s+/, $Z );
+         for (@z) {
+            print "\\tlabel[$M]($x,$y){$font $_}%\n";
+            $y += $dy;
+         }
+      }, next;
+
+      /^label/ and do {
+         parse qw(M x y Label);
+         $M =~ /^[bct][lcr]$/ or die "illegal label in $_\n";
+         print "\\tlabel[$M]($x,$y){$font $Label}%\n";
+      }, next;
+
+      /^end/ and do {
+         # axes drawn last for easier rect clears:
+         print "\\arrow[\\axisheadlen]\\lines" . "{($xmin,$yx),($xmax,$yx)}%\n"
+           if $Xlabel;
+         print "\\arrow[\\axisheadlen]\\lines" . "{($xy,$ymin),($xy,$ymax)}%\n"
+           if $Ylabel;
+         print "\\endmfpic}}%\n";
+      }, next;
+
+      /^arect/ and do {
+         parse qw/xc yc w h theta/;
+         $theta *= 3.141592 / 180;
+         $ws = $w / 2 * sin($theta);
+         $wc = $w / 2 * cos($theta);
+         $hs = $h * sin($theta);
+         $hc = $h * cos($theta);
+         print "\\lines{($xc-$ws,$yc+$wc),($xc-$ws+$hc,$yc+$wc+$hs),($xc+$ws+$hc,$yc-$wc+$hs),($xc+$ws,$yc-$wc),($xc-$ws,$yc+$wc)}\n";
+      }, next;
+
+      /^(\w+)\s*=/ and do {
+         $var = $1;
+         evaluate;
+         print LOG "$var=$$var\n" if $debug;
+      }, next;
+
+      /^stop/ and do { last };    # stop reading the input
+
+      print "$_\n" if $_;         # anything else printed literally
+
+   }
+   print MAC "\\endinput\n";
+   close(MAC);
+   if ($pdfsample) {
+      print TEX "\\bye\n";
+      close(TEX);
+      sys("pdftex --interaction batchmode $tex 2>/dev/null");
+      sys("mf $tex; gftopk $tex.${dpi}gf");
+      sys("pdftex --interaction batchmode $tex 2>/dev/null");
+      for ( ( "log", "mf", "tfm", "${dpi}pk", "${dpi}gf", ) ) {
+         unlink "$tex.$_";
+      }
+   }
+}
 
 use Getopt::Long;
-GetOptions('clean'    => \$clean_,    # remove all but input file and don't run
-           'pdfsample'=> \$pdfsample_,# create pdf file with sample images
-           'box!'     => \$box_,      # produce framed boxes
-           'font=s'   => \$font_,     # default font instead of rm
-           'version'  => \$version_,  # report version number and die
-           'help'     => \$help_,     # display help info and die
-           'debug!'   => \$debug_,    # print debug information
-           'log=s'    => \$log_,      # file for warning messages
-          );
+GetOptions(
+   'clean'     => \$clean,        # remove all but input file and don't run
+   'pdfsample' => \$pdfsample,    # create pdf file with sample images
+   'box!'      => \$box,          # produce framed boxes
+   'font=s'    => \$font,         # default font instead of rm
+   'version'   => \$version,      # report version number and die
+   'help'      => \$help,         # display help info and die
+   'debug!'    => \$debug,        # print debug information
+   'log=s'     => \$log,          # file for warning messages
+);
 
-$help_ and die 'usage: mkpic [options] [file]
+$help and die 'usage: mkpic [options] [file]
 
        options:
        --clean               remove all but input file and die
@@ -423,356 +734,83 @@ $help_ and die 'usage: mkpic [options] [file]
        --log=<logfile>       file for warning messages
 
        Without an input file the DATA-section is used
-';      
-$version_ and die "mkpic version $Version_\n";      
-$font_=$font_||'\rm';
-$box_||='';
-$pdfsample_||=0;
-if ($log_) {
-  open(LOG,">>$log_") or die "Could not open $log_ for output: $!\n";
-} else { 
-  *LOG=*STDERR;
+';
+$version and die "mkpic version $Version\n";
+$font = $font || '\rm';
+$box ||= '';
+$pdfsample ||= 0;
+if ($log) {
+   open( LOG, ">>$log" ) or die "Could not open $log for output: $!\n";
+} else {
+   *LOG = *STDERR;
 }
 
-
 # find printer density
-if (open(IN,`kpsewhich --format="web2c files" mktex.cnf`)) { 
-  while (<IN>) { 
-    /BDPI=(\d+)/ and $dpi_=$1,last;
-  }
+if ( open( IN, `kpsewhich --format="web2c files" mktex.cnf` ) ) {
+   while (<IN>) {
+      /BDPI=(\d+)/ and $dpi = $1, last;
+   }
 } else {
-  print LOG "could not find mktex.cnf; forcing 600dpi\n";
-  $dpi_=600;
+   print LOG "could not find mktex.cnf; forcing 600dpi\n";
+   $dpi = 600;
 }
 
 # we'll place the options in the .mac file so that, in the next run,
 # we can see if the previous run had the same options; if so and if 
 # the input file is older than the .mac file, we won't rerun mkpic:
-$options="% font:$font_ box:$box_ dpi=$dpi_ pdfsample:$pdfsample_\n";
+$options = "% font:$font box:$box dpi=$dpi pdfsample:$pdfsample\n";
 
-$tex_=shift;
-if ($tex_) { open(IN,$tex_) or die "Could not open $tex_\n"; $input_=*IN }
-     else { $input_=*DATA; $tex_='mkpic' }
+$tex = shift;
+if ($tex) {
+   open( IN, $tex ) or die "Could not open $tex\n";
+   $input = *IN;
+} else {
+   $input = *DATA;
+   $tex   = 'mkpic';
+}
 
-$clean_ and do { 
-  for (eval "qw(mf ${dpi_}gf ${dpi_}pk log dvi pdf mac tex tfm sty)") { unlink "$tex_.$_" }
-  exit 0;
+$clean and do {
+   for ( eval "qw(mf ${dpi}gf ${dpi}pk log dvi pdf mac tex tfm sty)" ) {
+      unlink "$tex.$_";
+   }
+   exit 0;
 };
 
 open_macrofile() or die "mkpic: no new run needed\n";
-print LOG "Mkpic Warning: Rerun (La)TeX\n" if $log_;
+print LOG "Mkpic Warning: Rerun (La)TeX\n" if $log;
 
-$box_=$box_?'ruledhbox':'hbox';
-if ($pdfsample_) {
-open(TEX,">$tex_.tex");
-print TEX "\\immediate\\write18{mkpic}\n".
-          "\\input $tex_.mac\n".
-          '\input supp-vis'."\n".
-          "\\parindent0pt\\parskip2ex\n".
-          "\\nopagenumbers\\vsize=260mm\n";
+$box = $box ? 'ruledhbox' : 'hbox';
+if ($pdfsample) {
+   open( TEX, ">$tex.tex" );
+   ($_ = <<EOF ) =~ s/^\s+//gm;
+     \\input $tex.mac
+     \\parindent0pt\\parskip2ex
+     \\nopagenumbers\\vsize=260mm
+EOF
+   print TEX;
 }
 
-%pos_=('xmark'=>'tc',    # positions for [xyXY]marks
-       'ymark'=>'cr',
-       'Xmark'=>'bc',
-       'Ymark'=>'cl'
-      );
-%fun_=(sin=>1, cos=>1, sqrt=>1, atan2=>1, abs=>1, exp=>1, int=>1, log=>1, not=>1);
+%pos = (
+   'xmark' => 'tc',    # positions for [xyXY]marks
+   'ymark' => 'cr',
+   'Xmark' => 'bc',
+   'Ymark' => 'cl'
+);
+%fun = (
+   sin   => 1,
+   cos   => 1,
+   sqrt  => 1,
+   atan2 => 1,
+   abs   => 1,
+   exp   => 1,
+   int   => 1,
+   log   => 1,
+   not   => 1
+);
 
-%names_=();
+%names = ();
 
-sub evaluate {
-  defined or die "Missing parameter at line $.\n";
-  if (! m|^[0-9.]+$|) { 
-    my $x_='';                 # we build up the expression with $-ized variable names in $x_
-    while ($_) {
-      unless(/[A-Za-z0-9_]+/) { $x_.=$_; last }
-      my ($left_,$middle_,$right_)=($`,$&,$');
-      $x_.=$left_.(( $middle_ =~m|^[0-9.]+$| || $fun_{$middle_}) ? "" : '$').$middle_;
-      $_=$right_;
-    }
-    $_=$x_;
-    eval "\$_=$_" while m|[^0-9.-]|;
-  }
-  $_
-}
-
-sub parse {
-  my @x_;
-  ($command_name_,@x_)=split(/\s+/,$_,scalar @_+1); # input values/expressions in @x
-  print LOG "command: $command_name_\n" if $debug_;
-  for (my $i_=0; $i_<@_;$i_++) { # each variable to be set
-    $_=$x_[$i_];                 # take the expression
-    if ($_[$i_]!~/^[A-Z]/) {     # if name of receiving var not capitalized: await numerical
-      evaluate;
-    }
-    my $varname="$_[$i_]_";
-    $$varname=$_;
-    print LOG "$varname=$_\n" if $debug_;
-  }
-}
-
-sub parse_array {
-  my @x_;
-  ($command_name_,@x_)=split(/\s+/,$_[0]);
-  print LOG "command: $command_name_\n" if $debug_;
-  unless ($command_name_=~/mark/) {
-    for (@x_) {
-      evaluate;
-    }
-  }
-  print LOG "parse_array returns: @x_\n" if $debug_;
-  @x_;
-}
-
-while (<$input_>) {
-  chomp;
-  s/\s*#.*//;           # remove comment
-  next unless $_;       # skip empty lines
-  /^begin/ and do {
-      parse qw(Name xl yl xmin ymin xmax ymax Xlabel Ylabel);
-    $names_{$Name_} and die "multiple occurrences of picture named $Name_\n";
-    $names_{$Name_}=1;
-    
-    $Xlabel_="" if $Xlabel_ eq '-';
-    $Ylabel_="" if $Ylabel_ eq '-';
-    $xscale_=int(100*$xl_/($xmax_-$xmin_)+.5);
-    $yscale_=int(100*$yl_/($ymax_-$ymin_)+.5);
-    $sx_=sprintf("%.2f",100/$xscale_);
-    $sy_=sprintf("%.2f",100/$yscale_);
-    $yx_=$ymin_>0 ? $ymin_ : 0; # y-position of the x-axis
-    $xy_=$xmin_>0 ? $xmin_ : 0; # x-position of the y-axis
-    $xlo_=$xy_-$sx_;       # x-pos of right side of y-markers
-    $ylo_=$yx_-$sy_;       # y-pos of top side of x-markers
-    $xhi_=$xmax_+3*$sx_;   # x-pos of left side of x-labels
-    $yhi_=$ymax_+3*$sy_;   # y-pos of bottom side of y-labels
-    print 
-      "%\n%====$Name_====\n".
-      "\\def\\Fig$Name_\{\\$box_\{\\mftitle{$Name_}%\n".
-      "\\def\\xlo{$xlo_}\\def\\xhi{$xhi_}%\n".
-      "\\def\\ylo{$ylo_}\\def\\yhi{$yhi_}%\n".
-      "\\def\\xy{$xy_}\\def\\yx{$yx_}%\n".
-      "\\mfpic[$xscale_][$yscale_]{$xmin_}{$xmax_}{$ymin_}{$ymax_}%\n".
-      "\\hatchwd{2}%\n".
-      ($Xlabel_ ? "\\tlabel[bc]($xy_,$yhi_){$font_ $Ylabel_}%\n" : '').
-      ($Ylabel_ ? "\\tlabel[cl]($xhi_,$yx_){$font_ $Xlabel_}%\n" : '');
-    print TEX "\\Fig$Name_\\par{\\bf $Name_}\\eject\n" if $pdfsample_;
-  },next;
-  /^arccst/ and do { # arc center start theta
-    parse qw(xc yc x1 y1 theta);
-    print "\\arc[c]{($xc_,$yc_),($x1_,$y1_),$theta_}\n";
-  },next;
-  /^arcset/ and do { # arc start end theta
-    parse qw(x1 y1 x2 y2 theta);
-    print "\\arc[s]{($x1_,$y1_),($x2_,$y2_),$theta_}\n";
-  },next;
-  /^arccrtt/ and do { # arc center radius theta1 theta2
-    parse qw(xc yc r theta1 theta2);
-    print "\\arc[p]{($xc_,$yc_),$theta1_,$theta2_,$r_}\n";
-  },next;
-  /^arc3/ and do { # arc three points
-    parse qw(x1 y1 x2 y2 x3 y3);
-    print "\\arc[t]{($x1_,$y1_),($x2_,$y2_),($x3_,$y3_)}\n";
-  },next;
-  /^arrow/ and do {
-    parse qw(x1 y1 x2 y2 Label);
-    my $yd_=$y1_>$y2_ ? -3 : 3;
-    print "\\tlabel[bc]($x1_,$y1_){$font_ $Label_}%\n".
-          "\\arrow\\lines{($x1_,".($y1_+$yd_*$sy_)."),($x2_,$y2_)}%\n";
-  },next;
-  /^[xyXY]mark/ and do {
-    @z_=parse_array($_);
-    for ($i_=0;$i_<@z_;$i_++) {
-      $label_=$z_[$i_];
-      if ($label_ =~ /^[-.\d]+$/) {
-        $label_="\$$label_\$";
-      } else {
-        $i_++;
-      }
-      $x_=$command_name_=~/x/i ? $z_[$i_] : $command_name_=~/y/ ? $xlo_ : -$xlo_;
-      $y_=$command_name_=~/y/i ? $z_[$i_] : $command_name_=~/x/ ? $ylo_ : -$ylo_;
-      print "\\tlabel[$pos_{$command_name_}]($x_,$y_)".
-            "{\\rm \\strut $label_}%\n";
-    }
-  },next;
-  /^grid/ and do {
-    parse qw(xdist ydist xgap ygap);
-    $topmaxy_= (int ($ymax_/$ydist_) * $ydist_);
-    $lftmaxx_= (int ($xmin_/$xdist_) * $xdist_);
-    $botmaxy_= (int ($ymin_/$ydist_) * $ydist_);
-    $rtmaxx_ = (int ($xmax_/$xdist_) * $xdist_);
-    for ($t_=$lftmaxx_;$t_<=$rtmaxx_; $t_+=$xdist_) {
-      print "\\dotted[.5pt,$xgap_ mm]\\lines{($t_,$botmaxy_),($t_,$topmaxy_)}%\n";
-    };
-    for ($t_=$botmaxy_;$t_<=$topmaxy_;$t_+=$ydist_) {
-      print "\\dotted[.5pt,$ygap_ mm]\\lines{($lftmaxx_,$t_),($rtmaxx_,$t_)}%\n";
-    };
-  },next;
-  /^bar/ and do {
-    parse qw(x xdev height);
-        $x1_ = $x_ - $xdev_;
-        $x2_ = $x_ + $xdev_;
-        $y1_ = 0;
-        $y2_ = $height_;
-        print "\\rect{($x1_,$y1_),($x2_,$y2_)}%\n";
-  },next;
-  /^d?(point|lines|curve|rect|crect)/ and do {    
-    @z_=parse_array($_);
-    $command_name_=~/^d/ and do {   # relative points
-      for ($i_=3; $i_<@z_;$i_+=2) { 
-        $z_[$i_]+=$z_[$i_-2];
-        $z_[$i_-1]+=$z_[$i_-3];
-      }
-      $command_name_=~s/^d//;
-    };
-    $_="$command_name_ @z_";
-                    # for example: crect 5 20 20 5
-    s/^/\\/;        # \crect 5 20 20 5
-    s/\s+/{(/;      # \crect{(5 20 20 5
-    while(/ +/) {
-      s/ +([-.\d]+)(\s+)?/,$1),\n(/;
-    }               # \crect{(5,20),(20,5)
-    s/,\n\($/}/;    # \crect{(5,20),(20,5)}
-    s/crect/gclear\\rect/;
-                    # \gclear\rect{(5,20),(20,5)}
-    print "$_\n";
-  },next;
-  /^func/ and do {
-    parse qw(x y d F);
-    print "\\function{$x_,$y_,$d_}{$F_}%\n";
-  },next;
-  /^hatch/ and do {
-    print '\rhatch\draw\lclosed';
-  },next;
-  /^bhat/ and do {
-    print '\rhatch\lclosed\connect',"\n";
-  },next;
-  /^ehat/ and do {
-    print '\endconnect',"\n";
-  },next;
-  /^xdrop/ and do {
-    parse qw(x y);
-    print "\\dotted\\arrow".
-          "\\lines{($x_,$y_),($xy_,$y_)}%\n";
-  },next;
-  /^ydrop/ and do {
-    parse qw(x y);
-    print "\\dotted\\arrow".
-          "\\lines{($x_,$y_),($x_,$yx_)}%\n";
-  },next;
-  /^xydrop/ and do {
-    parse qw(x y);
-    print "\\dashed\\arrow".
-          "\\lines{($x_,$y_),($xy_,$y_)}%\n";
-    print "\\dashed\\arrow".
-          "\\lines{($x_,$y_),($x_,$yx_)}%\n";
-  },next;
-  /^xlabels/ and do {
-    parse qw(M x y dx Z);
-    @z_=split(/\s+/,$Z_);
-    for (@z_) {
-      print "\\tlabel[$M_]($x_,$y_){$font_ $_}%\n";
-      $x_+=$dx_;
-    }
-  },next;
-  /^ylabels/ and do {
-    parse qw(M x y dy Z);
-    @z_=split(/\s+/,$Z_);
-    for (@z_) {
-      print "\\tlabel[$M_]($x_,$y_){$font_ $_}%\n";
-      $y_+=$dy_;
-    }
-  },next;
-  /^label/ and do {
-    parse qw(M x y Label);
-    $M_=~/^[bct][lcr]$/ or die "illegal label in $_\n";
-    print "\\tlabel[$M_]($x_,$y_){$font_ $Label_}%\n";
-  },next;
-  /^end/ and do {
-    # axes drawn last for easier rect clears:
-    print "\\arrow[\\axisheadlen]\\lines".
-          "{($xmin_,$yx_),($xmax_,$yx_)}%\n" if $Xlabel_;
-    print "\\arrow[\\axisheadlen]\\lines".
-          "{($xy_,$ymin_),($xy_,$ymax_)}%\n" if $Ylabel_;
-    print "\\endmfpic}}%\n";
-  },next;
-  /^arect/ and do {
-    parse qw/xc yc w h theta/;
-    $theta_*=3.141592/180;
-    $ws_=$w_/2*sin($theta_);
-    $wc_=$w_/2*cos($theta_);
-    $hs_=$h_*sin($theta_);
-    $hc_=$h_*cos($theta_);
-    print "\\lines{($xc_-$ws_,$yc_+$wc_),($xc_-$ws_+$hc_,$yc_+$wc_+$hs_),($xc_+$ws_+$hc_,$yc_-$wc_+$hs_),($xc_+$ws_,$yc_-$wc_),($xc_-$ws_,$yc_+$wc_)}\n";
-  },next;
-  /^(\w+)\s*=/ and do {
-    $var_=$1;
-    evaluate;
-    print LOG "$var_=$$var_\n" if $debug_;
-  },next;
-  /^stop/ and do { last };      # stop reading the input
-  print "$_\n" if $_; # anything else printed literally
-}
-print MAC "\\endinput\n";
-close(MAC);
-if ($pdfsample_) {
-  print TEX "\\bye\n";
-  close(TEX);
-  sys("pdftex --interaction batchmode $tex_");
-  sys("mf $tex_; gftopk $tex_.${dpi_}gf");
-  sys("pdftex --interaction batchmode $tex_");
-  for (("log","mf","tfm","${dpi_}pk","${dpi_}gf",)) { unlink "$tex_.$_" }
-}
-
-sub open_macrofile {
-  my $rerun=0;
-  # we need to rerun if:
-  # - one of the needed files is missing or else
-  # - the input file is newer than the .mac file or else 
-  # - the present options differ from/keep the previous ones
-  
-  # check the presence of needed files:
-  chomp($_=-f $tex_ ? $tex_ : `which mkpic`);
-  my $inputtime=(stat($_))[9];
-  for ("mac","sty") {
-    -f "$tex_.$_" or  $rerun=1,last;
-  }
-  # if all are there, test if the input is older than the .mac file:
-  !$rerun && (stat("$tex_.mac"))[9] > $inputtime or $rerun=1;
- 
-  # if that's true too, check that the previous option were the same:
-  unless($rerun) {
-    open(MAC,"$tex_.mac");
-    $_=<MAC>;
-    $_ eq $options or $rerun=1;
-    close MAC;
-  }
-  $rerun or return(0);
-  open(MAC,">$tex_.mac"); select MAC;
-  print $options,
-'% vim: syntax=tex
-\input mfpic
-\let\circle\undefinedcs
-\input supp-vis
-\mfpicunit.01mm
-\opengraphsfile{'.$tex_.'}
-\def\ifundefined#1{\expandafter\ifx\csname#1\endcsname\relax}
-\def\doatend{\closegraphsfile\immediate\write18{mf '.$tex_.'; gftopk '.$tex_.'.600gf}}
-\ifundefined{typefile}\else\appendtoks\doatend\to\everystoptext\fi % for context
-\ifundefined{documentclass}\else\AtEndDocument{\doatend}\fi % for latex
-\def\bye{\doatend\par\vfill\supereject\end} % plain
-';
-
-  open(STY,">$tex_.sty") or die "Could not open $tex_.sty: $!\n";
-  print STY "%\\AtEndDocument{\\closegraphsfile\\immediate\\write18{mf $tex_; gftopk $tex_.${dpi_}gf}}\n".
-            "\\input $tex_.mac\n".
-            "\\endinput\n";
-  1;
-}
-
-sub sys {
-  system("@_") and die "@_: $?\n";
-}
+parse_input;
 
 =pod 
 
@@ -825,29 +863,25 @@ added B<--pdfsample> option
 
 =head1 AUTHOR
 
-Wybo Dekker (wybo@dekkerdocumenten.nl)
+Wybo Dekker (C<wybo@dekkerdocumenten.nl>)
 
 =cut
-
 
 # $Id$
 
 __DATA__
 l=20
-begin a l l 0 0 l l - -
-label tr 0 0 a
+begin steps l l 0 0 l l - -
 \pen{2pt}
 dlines 10 10 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1 1 0 0 1
 end
 
-begin b 64 64 0 0 10 10  $x$ $y$
-label tr 0 0 b
+begin rectangle 64 64 0 0 10 10  $x$ $y$
 arect 5 5 3 2 60
 lines 0 0 10 10 0 10 10 0
 end
 
-begin c 64 64 0 -6 4 5 $x$ $y$
-label tr 0 0 c
+begin parabola 64 64 0 -6 4 5 $x$ $y$
 xmark 2
 Xmark 3
 ymark -5 0 4
@@ -863,8 +897,7 @@ arrow 2 5 1 2 Area $O_1$
 arrow 4 2 2.8 -2 Area $O_2$
 end
 
-begin d 64 64 0 3 12 8 $x$ $y$
-label tr 0 3 d
+begin droparrows 64 64 0 3 12 8 $x$ $y$
 xmark $a$ 2 $x_1$ 4 $x_2$ 8 $b$ 10
 ydrop 2 4.414
 ydrop 4 5
@@ -877,8 +910,7 @@ label cc 7 7.5 $x_1<x_2\Rightarrow f(x_1)<F(x_2)$
 func 1 11 .1 x**(.5)+3
 end
 
-begin e 64 64 0 0 10 10 $x$ $y$
-label tr 0 0 e
+begin asymptotes 64 64 0 0 10 10 $x$ $y$
 curve 1 1 2 3 4 5.7 7 8.1 9 9
 point 2 3 4 5.7 7 8.1
 \shift{(-.05,.05)}
@@ -893,8 +925,7 @@ end
 # the previous diagram was made when expression were not yet available
 # with them, it's easier to use a defined curve and its calculated slopes
 # and positions:
-begin f 64 64 0 0 10 10 $x$ $y$
-label tr 0 0 f
+begin droppers 64 64 0 0 10 10 $x$ $y$
 func 0 10 .1 3*(sqrt(x))
 point 2 3*sqrt(2) 4 3*sqrt(4) 7 3*sqrt(7)
 \shift{(-.05,.05)}
@@ -906,8 +937,7 @@ label tl 5 5 $f^\prime(x)>0$
 label tl 5 4 $f^\prime(x)$ decreasing
 end
 
-begin g 64 64 -.85 -1.5 1.5 5 $x$ $y$
-label tr 0 0 g
+begin inflections 64 64 -.85 -1.5 1.5 5 $x$ $y$
 func -.6 1.5 .05 6*(x**4)-8*(x**3)+1
 lines -.2 1 .2 1
 label cr -.25 1 horizontal
@@ -919,8 +949,7 @@ ymark \raise-8pt\hbox{0} 0 -1
 xydrop 1 -1
 end
 
-begin h 64 64 -4 -4 4 4 - -
-label tr 0 0 h
+begin paraboloid 64 64 -4 -4 4 4 - -
 \dashed
 lines -4 0 0 0 0 0 0 -4  # neg z and neg y
 \dashed
@@ -944,8 +973,8 @@ Ymark 3
 lines 0 3 -1 3 -4 1.27
 \dashed\sclosed
 curve -3 2.42 -1.5 2.711 -1 2.42 -2.5 2.134
-label bc 0 yhi_ $z$
-label cl xhi_ 0 $y$
+label bc 0 yhi $z$
+label cl xhi 0 $y$
 label tr -3.1 -1.8 $x$
 label cl -.85 -.577 2
 label tc 0 5.5 $f(x,y)=x^2-4x+2y^2+4y+7$
