@@ -814,53 +814,6 @@ parse_input;
 
 =pod 
 
-=begin me
-
-=head1 CHANGES
-
-The initial version (4 Jan 1999) had no version number.
-
-=over 4
-
-=item B<version 0.1> 
-
-B<mkpic> is now completely plain B<TeX> based. The F<.sty> extension has been replaced with F<.mac>.
-
-with the option B<--pdf> B<mkpic> now generates PDF output I<via> pdftex.
-
-the B<-box> option generates a box around each figure
-
-numbers generated with the mark commands now are set in mathmode
-
-at the end of the run, unneeded files are now removed unless the B<--keep> option was given
-
-the option B<--clean> removes all files related to the inputfile and then quits
-
-=item B<version 0.2> 
-
-several new commands were added
-
-variables and expressions have been introduced
-
-a B<--debug> option was added
-
-a B<LaTeX> style file is produced
-
-arrows can now also point upwards ;-)
-
-the B<--font> option was added, enabling the selection of a default font family 
-other than \rm
-
-added instructions for running mkpic and tex
-
-removed B<--keep> option 
-
-added B<--pdfsample> option
-
-=back
-
-=end me
-
 =head1 AUTHOR
 
 Wybo Dekker (C<wybo@dekkerdocumenten.nl>)
