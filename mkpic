@@ -187,7 +187,7 @@ and with an arc length of I<theta> degrees.
 
 (Mnemonic: B<c>enter B<r>adius B<t>heta1 B<t>heta2.)
 Draws an arc with its center in I<xcenter,ycenter>, a radius I<radius>
-starting at I<theta1> degrees ænd ending at I<theta2> degrees.
+starting at I<theta1> degrees Ã¦nd ending at I<theta2> degrees.
 
 =item B<arc3>
 
@@ -271,7 +271,7 @@ clears a rectangle with diagonal points at I<(x,y)> and I<(x+dx,y+dy)>.
 
 =item B<arect>
 
-draws a rectangle with a widdh I<width> and æ height I<height>;
+draws a rectangle with a widdh I<width> and Ã¦ height I<height>;
 the middle of the bottom is at I<(xc,yc)> and the centerline through 
 I<(xc,yc)> makes an angle I<theta> with the x-axis.
 
@@ -291,7 +291,7 @@ you will have to use metafont syntax.
 draw dotted grid lines at distances dx and dy in the x- and y
 directions; the gaps between the dots are set to I<xgap> an I<ygap>
 respectively. For an esthetic appearance, be sure to use integer
-I<dx/xgap> ænd I<dy/ygap> ratios.
+I<dx/xgap> Ã¦nd I<dy/ygap> ratios.
 
 =item B<hatch>
 
