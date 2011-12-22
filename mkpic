@@ -2,8 +2,9 @@
 
 $Version = '1.0';
 
+my $help = 
 <<'RDOC'
-= mkpic - interface for making pictures with mfpic
+== mkpic - interface for making pictures with mfpic
 
 === SYNOPSIS
 	mkpic [options] [picfile]
@@ -90,11 +91,11 @@ With the <b>--pdfsample</b> option, two other files are produced:
 	the +TeX+ source used for creating this PDF file.
 
 In +LaTeX+, you have to include <tt>\usepackage{picfile}</tt> and to include
-commands like <tt>< \Fig<name</tt> >> in your source, where <tt>name</tt> is the
+commands like <tt>\Fig</tt>_name_ in your source, where _name_ is the
 name you gave one of your pictures in an <b>mkpic</b> <tt>begin</tt> command.
 
 In +TeX+ and +ConTeXt+, you have to <tt>\input</tt> <tt>picfile.mac</tt> and to
-include commands like <tt><\Fig<name</tt> >> in your source, where <tt>name</tt> is
+include commands like <tt>\Fig</tt>_name_ in your source, where _name_ is
 the name you gave one of your pictures in an <b>mkpic</b> <tt>begin</tt> command.
 
 In +TeX+, you must use the <tt>\bye</tt> command (<b>not</b> <tt>\end</tt> to finish your +TeX+ source 
@@ -159,7 +160,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 <b>arccrtt</b>::
 	(Mnemonic: <b>c</b>enter <b>r</b>adius <b>t</b>heta1 <b>t</b>heta2.)
 	Draws an arc with its center in <i>xcenter,ycenter</i>, a radius <i>radius</i>
-	starting at <i>theta1</i> degrees ænd ending at <i>theta2</i> degrees.
+	starting at <i>theta1</i> degrees Ã¦nd ending at <i>theta2</i> degrees.
 
 <b>arc3</b>::
 	(Mnemonic: <b>3</b> points.)
@@ -226,7 +227,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 	clears a rectangle with diagonal points at <i>(x,y)</i> and <i>(x+dx,y+dy)</i>.
 
 <b>arect</b>::
-	draws a rectangle with a widdh <i>width</i> and æ height <i>height</i>;
+	draws a rectangle with a widdh <i>width</i> and Ã¦ height <i>height</i>;
 	the middle of the bottom is at <i>(xc,yc)</i> and the centerline through 
 	<i>(xc,yc)</i> makes an angle <i>theta</i> with the x-axis.
 
@@ -243,7 +244,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 	draw dotted grid lines at distances dx and dy in the x- and y
 	directions; the gaps between the dots are set to <i>xgap</i> an <i>ygap</i>
 	respectively. For an esthetic appearance, be sure to use integer
-	<i>dx/xgap</i> ænd <i>dy/ygap</i> ratios.
+	<i>dx/xgap</i> Ã¦nd <i>dy/ygap</i> ratios.
 
 <b>hatch</b>::
 	hatch the closed curve that follows.
