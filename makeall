@@ -1,12 +1,11 @@
 #!/bin/sh
-mkpic --pdfsample
+./mkpic --pdfsample
 
 pdftex --interaction=batchmode mkpic.tex
 mf mkpic.mf
 gftopk mkpic.600gf
 pdftex --interaction=batchmode mkpic.tex
 
-pod2latex mkpic -o /tmp/man -h1level 2; cat -s /tmp/man.tex |sed -e '/mbox/s/\\mbox{}//' >man.tex
 pdflatex --interaction=batchmode mkpicdoc.tex
 mf mkpic.mf
 gftopk mkpic.600gf

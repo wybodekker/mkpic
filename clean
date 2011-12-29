@@ -1,4 +1,5 @@
 rm -f  \
+mkpic.pdf \
 mkpic.aux \
 mkpic.dvi \
 mkpic.log \

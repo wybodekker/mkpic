@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 
-$Version = '1.0';
+$Version = '1.1';
 
 my $help = 
 <<'RDOC'
@@ -160,7 +160,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 <b>arccrtt</b>::
 	(Mnemonic: <b>c</b>enter <b>r</b>adius <b>t</b>heta1 <b>t</b>heta2.)
 	Draws an arc with its center in <i>xcenter,ycenter</i>, a radius <i>radius</i>
-	starting at <i>theta1</i> degrees ænd ending at <i>theta2</i> degrees.
+	starting at <i>theta1</i> degrees and ending at <i>theta2</i> degrees.
 
 <b>arc3</b>::
 	(Mnemonic: <b>3</b> points.)
@@ -188,7 +188,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 <b>xlabels</b>::
 	draws many labels, starting at <i>(x,y)</i>, and incrementing <i>x</i> with <i>dx</i>
 	after every label. <i>YX</i>: see <b>label</b>. Labels may not contain spaces;
-	if you need spaces, use ~ instead.
+	if you need spaces, use - instead.
 
 <b>ylabels</b>::
 	Same as <b>xlabels</b>, but incrementing <i>y</i> with <i>dy</i> instead.
@@ -227,7 +227,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 	clears a rectangle with diagonal points at <i>(x,y)</i> and <i>(x+dx,y+dy)</i>.
 
 <b>arect</b>::
-	draws a rectangle with a widdh <i>width</i> and æ height <i>height</i>;
+	draws a rectangle with a widdh <i>width</i> and a height <i>height</i>;
 	the middle of the bottom is at <i>(xc,yc)</i> and the centerline through 
 	<i>(xc,yc)</i> makes an angle <i>theta</i> with the x-axis.
 
@@ -244,7 +244,7 @@ are not listed here; for those, refer to the SYNOPSIS section):
 	draw dotted grid lines at distances dx and dy in the x- and y
 	directions; the gaps between the dots are set to <i>xgap</i> an <i>ygap</i>
 	respectively. For an esthetic appearance, be sure to use integer
-	<i>dx/xgap</i> ænd <i>dy/ygap</i> ratios.
+	<i>dx/xgap</i> and <i>dy/ygap</i> ratios.
 
 <b>hatch</b>::
 	hatch the closed curve that follows.
