@@ -1,4 +1,4 @@
-#!/usr/bin/perl
+#!/usr/bin/env perl
 
 $Version = '1.1';
 
@@ -281,21 +281,10 @@ need to run +TeX+, normally at least twice, again. So for +pdfLaTeX+ the sequenc
 	pdflatex file
 	pdflatex file
 
-=== Bugs
-1. In the usual +TeX+ distributions, too little memory is reserved for mf.
-   You'll probably have to append the following line to your
-   <tt>texmf.cnf</tt>:
-
-	main_memory.mf = 800000
-
-2. Currently only up to 256 pictures can be generated. In the future this
-   problem will probably be solved by introducing more than one font and
-   generating tex-command names that have the font name in front.
-
-3. In the figures produced, the bounding boxes cannot be trusted. They
-   should fit the printed part of the figure, but they are unpredictable.
-   An effective method to produce EPS-files with tight bounding boxes from
-   the dvi file is +dvitoeps+ (http://www.dekkerdocumenten.nl/scripts/dvitoeps).
+=== Bug
+Currently only up to 256 pictures can be generated. In the future this
+problem will probably be solved by introducing more than one font and
+generating tex-command names that have the font name in front.
 
 === Author
 Wybo Dekker (<tt>wybo@dekkerdocumenten.nl</tt>)

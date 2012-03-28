@@ -14,7 +14,6 @@
       \label{fig:#1}
     \end{center}
   \end{figure}
-  %\ctable[caption=#1,label=fig:#1]{@{}c@{}}{}{\mbox{\quad\csname Fig#1\endcsname}}
 }
 \pagestyle{myheadings}
 \markright{Mkpic: how Perl can help \TeX}
@@ -646,32 +645,13 @@ your texjob with \texttt{$\backslash$bye}, \textbf{not} \texttt{$\backslash$end}
 command by setting, in \emph{texmf.cnf}, the \texttt{shell\_escape} variable to
 true (\texttt{t}) (or ask your system administrator to do so).
 
-\subsection{Bugs\label{BUGS}\index{BUGS}}
-\begin{enumerate}
-
-\item 
-
-In the usual \textbf{TeX} distributions, too little memory is reserved for mf.
-You'll probably have to append the following line to your \emph{texmf.cnf}:
-
-main\_memory.mf = 800000
-
-\item 
-
+\subsection{Bug\label{BUG}\index{BUG}}
 Currently only up to 256 pictures can be generated. In the future this
 problem will probably be solved by introducing more than one font and
 generating tex-command names that have the font name in front.
 
-\item 
-
-In the figures produced, the bounding boxes cannot be trusted. They
-should fit the printed part of the figure, but they are unpredictable.
-An effective method to produce EPS-files with tight bounding boxes from
-the dvi file is \textbf{dvitoeps} (www.servalys.nl/scripts/dvitoeps).
-
-\end{enumerate}
 \subsection{Author\label{AUTHOR}\index{AUTHOR}}
 
-Wybo Dekker (wybo@servalys.nl)
+Wybo Dekker (wybo@dekkerdocumenten.nl)
 
 \end{document}
