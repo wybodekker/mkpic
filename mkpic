@@ -3,10 +3,9 @@
 $Version = '1.1';
 
 my $help = 
-<<'RDOC'
-== mkpic - interface for making pictures with mfpic
-
-=== SYNOPSIS
+<<'DOC'
+= mkpic - interface for making pictures with mfpic
+= Synopsis
 	mkpic [options] [picfile]
 
 	Options:             Description:
@@ -21,7 +20,7 @@ my $help =
 
 	Without an input file, the DATA section is used.
 
-=== Commands:
+= Commands:
     begin    name xl yl xmin ymin xmax ymax xlabel ylabel
     end    
     stop    
@@ -68,211 +67,208 @@ my $help =
     bhat    
     ehat    
 
-=== DESCRIPTION
-*mkpic* provides an easy interface for making small pictures with
+= Description
+mkpic provides an easy interface for making small pictures with
 mfpic. To this end you create an input file has to be created consisting
 of commands, one per line, with space separated parameters (or you modify the
-<tt>__DATA__</tt> section of the *mkpic* script, which is used if you run it
+|__DATA__| section of the *mkpic* script, which is used if you run it
 without an input file). *mkpic* produces two files. Assuming an input
-file named +picfile+ defaulting to +mkpic+ these are:
+file named |picfile| defaulting to |mkpic| these are:
 
-<tt>picfile.mac</tt>::
-	a macro file which will contain +TeX+ commands for every picture
-<tt>picfile.sty</tt>:: 
-	a style file for latex, defining the same +TeX+ commands for every picture.
+picfile.mac	a macro file which will contain |TeX| commands for every picture
+picfile.sty	a style file for latex, defining the same |TeX| commands for every picture.
 
-With the <b>--pdfsample</b> option, two other files are produced:
+With the |--pdfsample| option, two other files are produced:
 
-<tt>picfile.pdf</tt>:: 
-	a PDF file containing all pictures. 
+picfile.pdf	a PDF file containing all pictures. 
 	This lets you easily check the results of your designs.
 
-<tt>picfile.tex</tt>:: 
-	the +TeX+ source used for creating this PDF file.
+picfile.tex	the |TeX| source used for creating this PDF file.
 
-In +LaTeX+, you have to include <tt>\usepackage{picfile}</tt> and to include
-commands like <tt>\Fig</tt>_name_ in your source, where _name_ is the
-name you gave one of your pictures in an <b>mkpic</b> <tt>begin</tt> command.
+In |LaTeX|, you have to include |\usepackage{picfile}| and to include
+commands like |\Fig|_name_ in your source, where _name_ is the
+name you gave one of your pictures in an |mkpic| |begin| command.
 
-In +TeX+ and +ConTeXt+, you have to <tt>\input</tt> <tt>picfile.mac</tt> and to
-include commands like <tt>\Fig</tt>_name_ in your source, where _name_ is
-the name you gave one of your pictures in an <b>mkpic</b> <tt>begin</tt> command.
+In |TeX| and |ConTeXt|, you have to |\input| |picfile.mac| and to
+include commands like |\Fig|_name_ in your source, where _name_ is
+the name you gave one of your pictures in an |mkpic| |begin| command.
 
-In +TeX+, you must use the <tt>\bye</tt> command (<b>not</b> <tt>\end</tt> to finish your +TeX+ source 
+In |TeX|, you must use the |\bye| command (I{not} |\end| to finish your |TeX| source 
 
-See the RUNNING section for how to run <b>mkpic</b> and +TeX+/+LaTeX+/+ConTeXt+.
+See the RUNNING section for how to run |mkpic| and |TeX|/|LaTeX|/|ConTeXt|.
 
-=== Commands
+= Commands
 The source is set up so that it is easy to add your own commands,
 Currently the following commands have been implemented (the arguments
 are not listed here; for those, refer to the SYNOPSIS section):
 
-<b>begin, end</b>::
-	Every picture begins with the <b>begin</b> command and ends with the <b>end</b>
-	command.  The <b>begin</b> command defines a name for the picture and
+begin, end	
+	Every picture begins with the |begin| command and ends with the |end|
+	command.  The |begin| command defines a name for the picture and
 	defines a tex command with that name, prefixed with 'Fig'. The
-	resulting command is written to a <tt>.mac</tt> file. Thus the command
-
-        	begin aa ...
-
-	starts writing <tt>\def\Figaa{...</tt> to the <tt>.mac</tt> file, and the
-	picture can be reproduced in a +TeX+ document by importing the <tt>.mac</tt> file
-	and using the <tt>\Figaa</tt> command. 
-
+	resulting command is written to a |.mac| file. Thus the command
+	
+	    begin aa ...
+	
+	starts writing |\def\Figaa{...| to the |.mac| file, and the
+	picture can be reproduced in a |TeX| document by importing the |.mac| file
+	and using the |\Figaa| command. 
+	
 	xl and yl are the lengths of the x- and y-axes. xlabel and ylabel are
 	the label that are placed at the ends of those axes. Use a space to
 	suppress labeling, or "-" to suppress drawing the axes at all.
-
-<b>stop</b>::
+	
+stop	
 	stops further reading of the input. Useful if you have many pictures,
 	but want to see only the first few for testing purposes.
-
-<b>var=value</b>::
+	
+var=value	
 	sets the variable var to value. This variable, or an expression containing it,
 	can be used instead of any numerical parameter. Variable names may contain 
 	lower and uppercase letters, digits or underscores, with the restriction that 
 	they must start with a letter and may not end in an underscore. 
-
-<b>#</b>:: 
+	
+#	 
 	denotes a comment
-
-<b>xmark, ymark, Xmark, Ymark</b>::
+	
+xmark, ymark, Xmark, Ymark	
 	These commands place one or more labels along the x- or y-axes, either
-	below (<b>xmark</b> and <b>ymark</b>) of above (<b>Xmark</b> and <b>Ymark</b>) the axis.
-
-	For the <b>[xXyY]mark</b> commands a parameter containing any character
+	below (|xmark| and |ymark|) or above (|Xmark| and |Ymark|) the axis.
+	
+	For the |[xXyY]mark| commands a parameter containing any character
 	other than [-.0-9] is interpreted as the label (this implies that you
 	cannot use expressions here!) to be placed and its position is expected
 	in the next parameter. If a parameter is just a number, it is placed at
 	that x-position. If you want a number to be interpreted as a label, put
-	it in braces: <i>{1950}</i>.
-
-<b>arccst</b>::
-	(Mnemonic: <b>c</b>enter <b>s</b>tart <b>t</b>heta.)
-	Draws an arc with its center in <i>xcenter,ycenter</i>, starting in <i>xstart,ystart</i>
-	and with an arc length of <i>theta</i> degrees.
-
-<b>arcset</b>::
-	(Mnemonic: <b>s</b>tart <b>e</b>nd <b>t</b>heta.)
-	Draws an arc starting in <i>xstart,ystart</i>end ending in <i>xend,yend</i>
-	and with an arc length of <i>theta</i> degrees.
-
-<b>arccrtt</b>::
-	(Mnemonic: <b>c</b>enter <b>r</b>adius <b>t</b>heta1 <b>t</b>heta2.)
-	Draws an arc with its center in <i>xcenter,ycenter</i>, a radius <i>radius</i>
-	starting at <i>theta1</i> degrees and ending at <i>theta2</i> degrees.
-
-<b>arc3</b>::
-	(Mnemonic: <b>3</b> points.)
-	Draws an arc starting at <i>(x1,y1), through (x2,y2) and ending in (x3,y3)</i>.
-
-<b>xdrop, ydrop, xydrop</b>::
+	it in braces: |{1950}|.
+	
+arccst	
+	(Mnemonic: |c|enter |s|tart |t|heta.)
+	Draws an arc with its center in |xcenter,ycenter|, starting in |xstart,ystart|
+	and with an arc length of |theta| degrees.
+	
+arcset	
+	(Mnemonic: |s|tart |e|nd |t|heta.)
+	Draws an arc starting in |xstart,ystart|end ending in |xend,yend|
+	and with an arc length of |theta| degrees.
+	
+arccrtt	
+	(Mnemonic: |c|enter |r|adius |t|heta1 |t|heta2.)
+	Draws an arc with its center in |xcenter,ycenter|, a radius |radius|
+	starting at |theta1| degrees and ending at |theta2| degrees.
+	
+arc3	
+	(Mnemonic: |3| points.)
+	Draws an arc starting at |(x1,y1)|, through |(x2,y2)| and ending in |(x3,y3)|.
+	
+xdrop, ydrop, xydrop	
 	These commands draw dotted arrows perpendicularly to the x-axis, the
 	y-axis and both axes, respectively, ending on the axes with the
 	arrow head.
-
-<b>arrow</b>::
-	draws an arrow from <i>(x1,y1)</i> to <i>(x2,y2)</i> labeled on its tail with
-	<i>label</i>
-
-<b>label</b>::
-	draws a label at <i>(x,y)</i>. <i>YX</i> tells how it will be adjusted: for
-	Y=t,b,c <i>(x,y)</i> will be, in the y-direction, on top, bottom or center
+	
+arrow	
+	draws an arrow from |(x1,y1)| to |(x2,y2)| labeled on its tail with
+	|label|
+	
+label	
+	draws a label at |(x,y)|. |YX| tells how it will be adjusted: for
+	Y=t,b,c |(x,y)| will be, in the y-direction, on top, bottom or center
 	of the label respectively, for X=l,r,c it will be, in the x-direction,
-	left, right or center adjusted on <i>(x,y)</i>. Thus
-
-        	label tl 0 0 Hello World!
-
+	left, right or center adjusted on |(x,y)|. Thus
+	
+	    label tl 0 0 Hello World!
+	
 	will draw the string "Hello World"  with its lower left corner at (0,0)
-
-<b>xlabels</b>::
-	draws many labels, starting at <i>(x,y)</i>, and incrementing <i>x</i> with <i>dx</i>
-	after every label. <i>YX</i>: see <b>label</b>. Labels may not contain spaces;
+	
+xlabels	
+	draws many labels, starting at |(x,y)|, and incrementing |x| with |dx|
+	after every label. |YX|: see |label|. Labels may not contain spaces;
 	if you need spaces, use - instead.
-
-<b>ylabels</b>::
-	Same as <b>xlabels</b>, but incrementing <i>y</i> with <i>dy</i> instead.
-
-<b>point</b>::
-	draws points (dots) at <i>(x1,y1)</i>, <i>(x2,y2)</i> et cetera.
-
-<b>dpoint</b>::
-	draws points (dots) starting at <i>(x1,y1)</i> and then moving by 
-	<i>(dx1,dy1)</i>, <i>(dx2,dy2)</i> et cetera.
-
-<b>lines</b>:: 
-	draws line segments from <i>(x1,y1)</i> to <i>(x2,y2)</i>, <i>(x3,y3)</i> et cetera.
-
-<b>dlines</b>::
-	draws line segments starting at <i>(x1,y1)</i> and then moving by 
-	<i>(dx1,dy1)</i>, <i>(dx2,dy2)</i> et cetera.
-
-<b>curve</b>::
-	draws a bezier curve from <i>(x1,y1)</i> to <i>(x2,y2)</i>, <i>(x3,y3)</i> et cetera.
-
-<b>dcurve</b>::
-	draws a bezier curve starting at <i>(x1,y1)</i> and then moving by 
-	<i>(dx1,dy1)</i>, <i>(dx2,dy2)</i> et cetera.
-
-<b>rect</b>::
-	draws a rectangle with diagonal points at <i>(x1,y1)</i> and <i>(x2,y2)</i>.
-
-<b>drect</b>::
-	draws a rectangle with diagonal points at <i>(x,y)</i> and <i>(x+dx,y+dy)</i>.
-
-<b>crect</b>::
-	clears a rectangle with diagonal points at <i>(x1,y1)</i> and <i>(x2,y2)</i>.
-
-<b>dcrect</b>::
-	clears a rectangle with diagonal points at <i>(x,y)</i> and <i>(x+dx,y+dy)</i>.
-
-<b>arect</b>::
-	draws a rectangle with a widdh <i>width</i> and a height <i>height</i>;
-	the middle of the bottom is at <i>(xc,yc)</i> and the centerline through 
-	<i>(xc,yc)</i> makes an angle <i>theta</i> with the x-axis.
-
-<b>bar</b>::
-	draws a equivalent with <i>rect x-xdev 0 x+xdev height</i>
-
-<b>func</b>::
-	draws the function given by <i>expression-in-x</i> between <i>xmin</i> and
-	<i>xmax</i>, stepping with <i>step</i> units in the x-direction.
-	Note that the <i>expression-in-x</i> will be evaluated by +Metafont+, so 
+	
+ylabels	
+	Same as |xlabels|, but incrementing |y| with |dy| instead.
+	
+point	
+	draws points (dots) at |(x1,y1)|, |(x2,y2)| et cetera.
+	
+dpoint	
+	draws points (dots) starting at |(x1,y1)| and then moving by 
+	|(dx1,dy1)|, |(dx2,dy2)| et cetera.
+	
+lines	 
+	draws line segments from |(x1,y1)| to |(x2,y2)|, |(x3,y3)| et cetera.
+	
+dlines	
+	draws line segments starting at |(x1,y1)| and then moving by 
+	|(dx1,dy1)|, |(dx2,dy2)| et cetera.
+	
+curve	
+	draws a bezier curve from |(x1,y1)| to |(x2,y2)|, |(x3,y3)| et cetera.
+	
+dcurve	
+	draws a bezier curve starting at |(x1,y1)| and then moving by 
+	|(dx1,dy1)|, |(dx2,dy2)| et cetera.
+	
+rect	
+	draws a rectangle with diagonal points at |(x1,y1)| and |(x2,y2)|.
+	
+drect	
+	draws a rectangle with diagonal points at |(x,y)| and |(x+dx,y+dy)|.
+	
+crect	
+	clears a rectangle with diagonal points at |(x1,y1)| and |(x2,y2)|.
+	
+dcrect	
+	clears a rectangle with diagonal points at |(x,y)| and |(x+dx,y+dy)|.
+	
+arect	
+	draws a rectangle with a widdh |width| and a height |height|;
+	the middle of the bottom is at |(xc,yc)| and the centerline through 
+	|(xc,yc)| makes an angle |theta| with the x-axis.
+	
+bar	
+	draws a equivalent with |rect x-xdev 0 x+xdev height|
+	
+func	
+	draws the function given by |expression-in-x| between |xmin| and
+	|xmax|, stepping with |step| units in the x-direction.
+	Note that the |expression-in-x| will be evaluated by |Metafont|, so 
 	you will have to use metafont syntax.
-
-<b>grid</b>::
+	
+grid	
 	draw dotted grid lines at distances dx and dy in the x- and y
-	directions; the gaps between the dots are set to <i>xgap</i> an <i>ygap</i>
+	directions; the gaps between the dots are set to |xgap| an |ygap|
 	respectively. For an esthetic appearance, be sure to use integer
-	<i>dx/xgap</i> and <i>dy/ygap</i> ratios.
-
-<b>hatch</b>::
+	|dx/xgap| and |dy/ygap| ratios.
+	
+hatch	
 	hatch the closed curve that follows.
-
-<b>bhat</b>::
+	
+bhat	
 	starts a path that will eventually be closed, and then hatched.
-
-<b>ehat</b>::
-	ends a path started with <b>bhat</b>, closes it and then hatches it.
-
-<b>anything else</b>::
+	
+ehat	
+	ends a path started with |bhat|, closes it and then hatches it.
+	
+anything else	
 	will be inserted as is in the macro file, and therefore should be a
-	valid <i>mfpic</i> statement. You use this when you need such a statement
+	valid |mfpic| statement. You use this when you need such a statement
 	only once, or a few times and therefore see no need to define a proper
 	command for it.
 
 
-=== Running mkpic/TeX
-The effect of running <tt>mkpic picfile</tt> is the creation of
-<tt>picfile.mac</tt>, which you can <tt>\input</tt> into a +TeX+ or +ConTeXt+ source,
-and <tt>picfile.sty</tt> which can be input into a +LaTeX+ source using the
-<tt>\usepackage</tt> command.
+= Running mkpic/TeX
+The effect of running 
+	mkpic picfile
+is the creation of |picfile.mac|, which you can |\input| into a |TeX| or
+|ConTeXt| source, and |picfile.sty| which can be input into a |LaTeX|
+source using the |\usepackage| command.
 
-After running +TeX+ (or +LaTeX+ or +ConTeXt+), you will find a file
-<tt>picfile.mf</tt> and you will have to run +Metafont+ on it, which
-(assuming you configured +TeX+ for 600 dpi) produces picfile.600gf. This
-file will have to be converted to a pk file with +gftopk+. Finally, you
-need to run +TeX+, normally at least twice, again. So for +pdfLaTeX+ the sequence is:
+After running |TeX| (or |LaTeX| or |ConTeXt|), you will find a file
+|picfile.mf| and you will have to run |Metafont| on it, which
+(assuming you configured |TeX| for 600 dpi) produces picfile.600gf. This
+file will have to be converted to a pk file with |gftopk|. Finally, you
+need to run |TeX|, normally at least twice, again. So for |pdfLaTeX| the sequence is:
 
 	mkpic picfile
 	pdflatex file.tex
@@ -281,14 +277,14 @@ need to run +TeX+, normally at least twice, again. So for +pdfLaTeX+ the sequenc
 	pdflatex file
 	pdflatex file
 
-=== Bug
+= Bug
 Currently only up to 256 pictures can be generated. In the future this
 problem will probably be solved by introducing more than one font and
 generating tex-command names that have the font name in front.
 
-=== Author
-Wybo Dekker (<tt>wybo@dekkerdocumenten.nl</tt>)
-RDOC
+= Author
+Wybo Dekker (U{mailto:wybo@dekkerdocumenten.nl}{mail})
+DOC
 ;
 
 use vars
