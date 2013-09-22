@@ -1,6 +1,6 @@
 #!/usr/bin/env perl
 
-$Version = '1.1';
+$VERSION = '1.1';
 
 my $help = 
 <<'DOC'
@@ -635,6 +635,7 @@ sub parse_input {
 }
 
 sub help { undef $/; open(FH,$0); print "Usage:".[split(/=== .*\n/,<FH>)]->[1],"\n"; exit 1 }
+sub install { system('instscript mkpic'); exit 0; }
 
 use Getopt::Long;
 GetOptions(
@@ -646,9 +647,10 @@ GetOptions(
    'help'      => \&help,         # display help info and die
    'debug!'    => \$debug,        # print debug information
    'log=s'     => \$log,          # file for warning messages
+   'I'         => \&install	  # not for general use
 );
 
-$version and die "mkpic version $Version\n";
+$version and die "mkpic version $VERSION\n";
 $font = $font || '\rm';
 $box ||= '';
 $pdfsample ||= 0;
