@@ -93,7 +93,7 @@ In |TeX| and |ConTeXt|, you have to |\input| |picfile.mac| and to
 include commands like |\Fig|_name_ in your source, where _name_ is
 the name you gave one of your pictures in an |mkpic| |begin| command.
 
-In |TeX|, you must use the |\bye| command (I{not} |\end| to finish your |TeX| source 
+In |TeX|, you must use the |\bye| command (/not/ |\end| to finish your |TeX| source 
 
 See the RUNNING section for how to run |mkpic| and |TeX|/|LaTeX|/|ConTeXt|.
 
