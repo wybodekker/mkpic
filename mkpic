@@ -727,8 +727,6 @@ EOF
 
 parse_input;
 
-# $Id$
-
 __DATA__
 l=20
 begin steps l l 0 0 l l - -
