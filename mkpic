@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
 
-$VERSION = '1.1';
+use constant
+Version => '1.1';
 
 my $help = 
 <<'DOC'
@@ -652,7 +653,7 @@ GetOptions(
    'I'         => \&install	  # not for general use
 );
 
-$version and die "mkpic version $VERSION\n";
+$version and die "mkpic version $Version\n";
 $font = $font || '\rm';
 $box ||= '';
 $pdfsample ||= 0;
