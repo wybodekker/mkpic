@@ -1,102 +1,107 @@
 #!/usr/bin/env perl
 
 use constant
-Version => '1.1';
+Version => '1.01';
 
 my $help = 
 <<'DOC'
 = mkpic - interface for making pictures with mfpic
 = Synopsis
-	mkpic [options] [picfile]
+mkpic [options] [picfile]	
 
-	Options:             Description:
-	--clean               remove all but input file and die
-	--pdfsample           create pdf file with sample images
-	--font=<font command> set default font for labels
-	--[no]box             produce framed boxes
-	--version             report version number and die
-	--help                display help info and die
-	--[no]debug           display debugging information
-	--log=<logfile>       file for warning messages
+Options:
+--clean			remove all but input file and die
+--pdfsample		create pdf file with sample images
+--font=<font command>	set default font for labels
+--[no]box		produce framed boxes
+--version		report version number and die
+--help			display help info and die
+--[no]debug		display debugging information
+--log=<logfile>		file for warning messages
 
-	Without an input file, the DATA section is used.
+Without an input file, the DATA section is used.
 
 = Commands:
-    begin    name xl yl xmin ymin xmax ymax xlabel ylabel
-    end    
-    stop    
-    _var_=_value_
-    #        comment
 
-    arccst   xcenter ycenter xstart ystart theta
-    arcset   xstart ystart xend yend theta
-    arccrtt  xcenter ycenter radius theta1 theta2
-    arc3     x1 y1 x2 y2 x3 y3
-
-    xmark    [label1] x1 [label2] x2 ...
-    Xmark    [label1] x1 [label2] x2 ...
-    ymark    [label1] y1 [label2] y2 ...
-    Ymark    [label1] y1 [label2] y2 ...
-
-    xdrop    x y
-    ydrop    x y
-    xydrop   x y
-
-    arrow    x1 y1 x2 y2 label
-    label    YX x y label
-    xlabels  YX x y dx label ...
-    ylabels  YX x y dy label ...
-
-    point    x1 y1 x2 y2 ...
-    dpoint   x1 y1 dx1 dy1 ...
-    lines    x1 y1 x2 y2 ...
-    dlines   x1 y1 dx1 dy1 ...
-    curve    x1 y1 x2 y2 ...
-    dcurve   x1 y1 dx1 dy1 ...
-
-    rect     x1 y1 x2 y2
-    drect    x y dx dy
-    dcrect   x y dx dy
-    crect    x1 y1 x2 y2
-    arect    xc yc width height theta
-    bar      x xdev height
-
-    func     xmin xmax step expression-in-x
-
-    grid     dx dy xgap ygap
-    hatch    
-    bhat    
-    ehat    
+begin	 name xl yl xmin ymin xmax ymax xlabel ylabel
+end	
+stop	
+var=value	
+#	 comment
+	
+arccst	 xcenter ycenter xstart ystart theta
+arcset	 xstart ystart xend yend theta
+arccrtt	 xcenter ycenter radius theta1 theta2
+arc3	 x1 y1 x2 y2 x3 y3
+	
+xmark	 [label1] x1 [label2] x2 ...
+Xmark	 [label1] x1 [label2] x2 ...
+ymark	 [label1] y1 [label2] y2 ...
+Ymark	 [label1] y1 [label2] y2 ...
+	
+xdrop	 x y
+ydrop	 x y
+xydrop	 x y
+	
+arrow	 x1 y1 x2 y2 label
+label	 YX x y label
+xlabels	 YX x y dx label ...
+ylabels	 YX x y dy label ...
+	
+point	 x1 y1 x2 y2 ...
+dpoint	 x1 y1 dx1 dy1 ...
+lines	 x1 y1 x2 y2 ...
+dlines	 x1 y1 dx1 dy1 ...
+curve	 x1 y1 x2 y2 ...
+dcurve	 x1 y1 dx1 dy1 ...
+	
+rect	 x1 y1 x2 y2
+drect	 x y dx dy
+dcrect	 x y dx dy
+crect	 x1 y1 x2 y2
+arect	 xc yc width height theta
+bar	 x xdev height
+	
+func	 xmin xmax step expression-in-x
+	
+grid	 dx dy xgap ygap
+hatch	 
+bhat	 
+ehat	 
 
 = Description
 mkpic provides an easy interface for making small pictures with
 mfpic. To this end you create an input file has to be created consisting
 of commands, one per line, with space separated parameters (or you modify the
-|__DATA__| section of the *mkpic* script, which is used if you run it
-without an input file). *mkpic* produces two files. Assuming an input
+|__DATA__| section of the mkpic script, which is used if you run it
+without an input file). mkpic produces two files. Assuming an input
 file named |picfile| defaulting to |mkpic| these are:
 
-picfile.mac	a macro file which will contain |TeX| commands for every picture
-picfile.sty	a style file for latex, defining the same |TeX| commands for every picture.
+picfile.mac	
+	a macro file which will contain |TeX| commands for every picture
+picfile.sty	
+	a style file for latex, defining the same |TeX| commands for every picture.
 
 With the |--pdfsample| option, two other files are produced:
 
-picfile.pdf	a PDF file containing all pictures. 
+picfile.pdf	
+	a PDF file containing all pictures. 
 	This lets you easily check the results of your designs.
 
-picfile.tex	the |TeX| source used for creating this PDF file.
+picfile.tex	
+	the |TeX| source used for creating this PDF file.
 
 In |LaTeX|, you have to include |\usepackage{picfile}| and to include
-commands like |\Fig|_name_ in your source, where _name_ is the
-name you gave one of your pictures in an |mkpic| |begin| command.
+commands like |\Fig|/name/ in your source, where /name/ is the
+name you gave one of your pictures in an mkpic |begin| command.
 
-In |TeX| and |ConTeXt|, you have to |\input| |picfile.mac| and to
-include commands like |\Fig|_name_ in your source, where _name_ is
-the name you gave one of your pictures in an |mkpic| |begin| command.
+In TeX and ConTeXt, you have to |\input picfile.mac| and to
+include commands like |\Fig|/name/ in your source, where /name/ is
+the name you gave one of your pictures in an mkpic |begin| command.
 
-In |TeX|, you must use the |\bye| command (/not/ |\end| to finish your |TeX| source 
+In TeX, you must use the |\bye| command (/not/ |\end| to finish your TeX source 
 
-See the RUNNING section for how to run |mkpic| and |TeX|/|LaTeX|/|ConTeXt|.
+See the RUNNING section for how to run mkpic and TeX, LaTeX, or ConTeXt.
 
 = Commands
 The source is set up so that it is easy to add your own commands,
@@ -261,15 +266,15 @@ anything else
 = Running mkpic/TeX
 The effect of running 
 	mkpic picfile
-is the creation of |picfile.mac|, which you can |\input| into a |TeX| or
-|ConTeXt| source, and |picfile.sty| which can be input into a |LaTeX|
+is the creation of |picfile.mac|, which you can |\input| into a TeX or
+ConTeXt source, and |picfile.sty| which can be input into a LaTeX
 source using the |\usepackage| command.
 
-After running |TeX| (or |LaTeX| or |ConTeXt|), you will find a file
-|picfile.mf| and you will have to run |Metafont| on it, which
-(assuming you configured |TeX| for 600 dpi) produces picfile.600gf. This
-file will have to be converted to a pk file with |gftopk|. Finally, you
-need to run |TeX|, normally at least twice, again. So for |pdfLaTeX| the sequence is:
+After running TeX (or LaTeX or ConTeXt), you will find a file
+|picfile.mf| and you will have to run Metafont on it, which
+(assuming you configured TeX for 600 dpi) produces picfile.600gf. This
+file will have to be converted to a pk file with gftopk. Finally, you
+need to run TeX, normally at least twice, again. So for pdfLaTeX the sequence is:
 
 	mkpic picfile
 	pdflatex file.tex
@@ -637,8 +642,8 @@ sub parse_input {
    }
 }
 
-sub help { undef $/; open(FH,$0); print "Usage:".[split(/=== .*\n/,<FH>)]->[1],"\n"; exit 1 }
-sub install { system('instscript mkpic'); exit 0; }
+sub help { undef $/; open(FH,$0); print "Usage:".[split(/= .*\n/,<FH>)]->[3]; exit 1 }
+sub install { system('instscript -zp mkpic'); exit 0; }
 
 use Getopt::Long;
 GetOptions(
@@ -653,7 +658,7 @@ GetOptions(
    'I'         => \&install	  # not for general use
 );
 
-$version and die "mkpic version $Version\n";
+$version and die "mkpic version ".Version."\n";
 $font = $font || '\rm';
 $box ||= '';
 $pdfsample ||= 0;
