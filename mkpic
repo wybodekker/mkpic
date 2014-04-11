@@ -658,7 +658,7 @@ GetOptions(
    'I'         => \&install	  # not for general use
 );
 
-$version and die "mkpic version ".Version."\n";
+if ($version) { print Version."\n"; exit; };
 $font = $font || '\rm';
 $box ||= '';
 $pdfsample ||= 0;
