@@ -6,18 +6,19 @@ Version => '1.01';
 my $help = 
 <<'DOC'
 = mkpic - interface for making pictures with mfpic
+
 = Synopsis
 mkpic [options] [picfile]	
 
 Options:
---clean			remove all but input file and die
---pdfsample		create pdf file with sample images
---font=<font command>	set default font for labels
---[no]box		produce framed boxes
---version		report version number and die
---help			display help info and die
---[no]debug		display debugging information
---log=<logfile>		file for warning messages
+-c,--clean			remove all but input file and die
+-p,--pdfsample			create pdf file with sample images
+-f,--font=<font command>	set default font for labels
+   --[no]box			produce framed boxes
+-V,--version			report version number and die
+-h,--help			display help info and die
+   --[no]debug			display debugging information
+-l,--log=<logfile>		file for warning messages
 
 Without an input file, the DATA section is used.
 
@@ -646,16 +647,18 @@ sub help { undef $/; open(FH,$0); print "Usage:".[split(/= .*\n/,<FH>)]->[3]; ex
 sub install { system('instscript -zp mkpic'); exit 0; }
 
 use Getopt::Long;
+Getopt::Long::Configure("bundling_override");
+
 GetOptions(
-   'clean'     => \$clean,        # remove all but input file and don't run
-   'pdfsample' => \$pdfsample,    # create pdf file with sample images
-   'box!'      => \$box,          # produce framed boxes
-   'font=s'    => \$font,         # default font instead of rm
-   'version'   => \$version,      # report version number and die
-   'help'      => \&help,         # display help info and die
-   'debug!'    => \$debug,        # print debug information
-   'log=s'     => \$log,          # file for warning messages
-   'I'         => \&install	  # not for general use
+   'c|clean'     => \$clean,        # remove all but input file and don't run
+   'p|pdfsample' => \$pdfsample,    # create pdf file with sample images
+   'b|box!'      => \$box,          # produce framed boxes
+   'f|font=s'    => \$font,         # default font instead of rm
+   'V|version'   => \$version,      # report version number and die
+   'h|help'      => \&help,         # display help info and die
+   'd|debug!'    => \$debug,        # print debug information
+   'l|log=s'     => \$log,          # file for warning messages
+   'I'           => \&install	    # not for general use
 );
 
 if ($version) { print Version."\n"; exit; };
