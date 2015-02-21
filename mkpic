@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 
 use constant
-Version => '1.01';
+Version => '1.02';
 
 my $help = 
 <<'DOC'
@@ -11,7 +11,7 @@ my $help =
 mkpic [options] [picfile]	
 
 Options:
--c,--clean			remove all but input file and die
+-c,--clean			remove all but the input file and die
 -p,--pdfsample			create pdf file with sample images
 -f,--font=<font command>	set default font for labels
    --[no]box			produce framed boxes
@@ -22,7 +22,7 @@ Options:
 
 Without an input file, the DATA section is used.
 
-= Commands:
+= Command overview
 
 begin	 name xl yl xmin ymin xmax ymax xlabel ylabel
 end	
@@ -71,12 +71,15 @@ bhat
 ehat	 
 
 = Description
-mkpic provides an easy interface for making small pictures with
-mfpic. To this end you create an input file has to be created consisting
-of commands, one per line, with space separated parameters (or you modify the
-|__DATA__| section of the mkpic script, which is used if you run it
-without an input file). mkpic produces two files. Assuming an input
-file named |picfile| defaulting to |mkpic| these are:
+mkpic provides an easy interface for making small pictures with mfpic. To
+this end you create an input file has to be created consisting of
+commands, one per line, with space separated parameters (or you modify the
+DATA section of the mkpic script, which is used if you run it without an
+input file). For an extensive description see the file mkpicdoc.tex, which
+is part of the distribution.
+
+mkpic produces two files. Assuming an input file named |picfile| defaulting
+to |mkpic| these are:
 
 picfile.mac	
 	a macro file which will contain |TeX| commands for every picture
@@ -292,7 +295,7 @@ generating tex-command names that have the font name in front.
 = Author and copyright
 Author	Wybo Dekker
 Email	U{Wybo@dekkerdocumenten.nl}{wybo@dekkerdocumenten.nl}
-License	Released under the U{http://www.gnu.org/copyleft/gpl.html}{GNU General Public License}
+License	Released under the U{www.gnu.org/copyleft/gpl.html}{GNU General Public License}
 DOC
 ;
 
@@ -644,7 +647,7 @@ sub parse_input {
 }
 
 sub help { undef $/; open(FH,$0); print "Usage:".[split(/= .*\n/,<FH>)]->[3]; exit 1 }
-sub install { system('instscript -zp mkpic'); exit 0; }
+sub install { system('instscript --extras=mkpicdoc.tex -zpm mkpic'); exit 0; }
 
 use Getopt::Long;
 Getopt::Long::Configure("bundling_override");
