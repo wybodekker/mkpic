@@ -1,4 +1,4 @@
-rm -f  \
+rm -rf  \
 mkpic.pdf \
 mkpic.aux \
 mkpic.dvi \
@@ -13,6 +13,8 @@ mkpicdoc.dep \
 mkpicdoc.log \
 mkpicdoc.chk \
 mkpicdoc.fls \
+mkpicdoc.t2d \
+mkpicdoc.pdf \
 mkpic.600gf \
 mkpic.600pk \
 mkpic.log \
