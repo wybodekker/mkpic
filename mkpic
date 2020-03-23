@@ -120,7 +120,7 @@ begin, end
 	
 	    begin aa ...
 	
-	starts writing |\def\Figaa{...| to the |.mac| file, and the
+	starts writing |\def\Figaa{...}| to the |.mac| file, and the
 	picture can be reproduced in a |TeX| document by importing the |.mac| file
 	and using the |\Figaa| command. 
 	
