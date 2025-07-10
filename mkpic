@@ -648,7 +648,7 @@ sub parse_input {
 }
 
 sub help { undef $/; open(FH,$0); print "Usage:".[split(/= .*\n/,<FH>)]->[3]; exit 1 }
-sub install { system('instscript --extras=mkpicdoc.tex --markdown mkpic'); exit 0; }
+sub install { system('instscript --extras=mkpicdoc.tex mkpic'); exit 0; }
 
 use Getopt::Long;
 Getopt::Long::Configure("bundling_override");
