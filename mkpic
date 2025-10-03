@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 
 use constant
-Version => '1.02';
+Version => '1.03';
 
 my $help = 
 <<'DOC'
@@ -75,8 +75,8 @@ mkpic provides an easy interface for making small pictures with mfpic. To
 this end an input file has to be created consisting of commands, one per
 line, with space separated parameters (or you modify the DATA section of
 the mkpic script, which is used if you run it without an input file). For
-an extensive description see the file mkpicdoc.tex, which is part of the
-distribution.
+an extensive description see the files |mkpicdoc.tex| and |mkpicdoc.pdf|,
+which are part of the distribution.
 
 mkpic produces two files. Assuming an input file named |picfile| defaulting
 to |mkpic| these are:
@@ -648,7 +648,7 @@ sub parse_input {
 }
 
 sub help { undef $/; open(FH,$0); print "Usage:".[split(/= .*\n/,<FH>)]->[3]; exit 1 }
-sub install { system('instscript --extras=mkpicdoc.tex mkpic'); exit 0; }
+sub install { system('instscript --zip --extras=mkpicdoc.tex,mkpicdoc.pdf mkpic'); exit 0; }
 
 use Getopt::Long;
 Getopt::Long::Configure("bundling_override");
